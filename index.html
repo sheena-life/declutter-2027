@@ -277,6 +277,14 @@
       margin: 0;
     }
 
+    .backup-note {
+      width: 100%;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+    }
+
     .sheet {
       position: relative;
       background: var(--card);
@@ -434,7 +442,7 @@
       <div class="action-row">
         <label class="check-row">
           <input type="checkbox" id="doneCheck" />
-          <span>今日已完成一捨</span>
+          <span id="doneCheckLabel">今日已完成一捨</span>
         </label>
         <div class="backup-group">
           <button type="button" class="backup-btn" id="exportBtn">匯出備份</button>
@@ -443,11 +451,16 @@
         </div>
       </div>
 
+      <div class="lock-note hidden" id="futureNote">
+        <span id="futureNoteText">這一天還沒到，到了那天再來打卡。</span>
+      </div>
+
       <div class="lock-note hidden" id="historyLockBar">
         <span>過去已完成紀錄已鎖定防誤觸。</span>
         <button type="button" class="unlock-btn" id="unlockHistoryBtn">解鎖調整</button>
       </div>
 
+      <p class="backup-note">打卡紀錄存在這台裝置的瀏覽器裡。換手機或清除瀏覽器資料前，請先匯出備份。</p>
       <p class="backup-msg hidden" id="backupMsg" role="status"></p>
     </div>
 
@@ -535,6 +548,9 @@
       const todayBtn = document.getElementById("todayBtn");
       const nextBtn = document.getElementById("nextBtn");
       const doneCheck = document.getElementById("doneCheck");
+      const doneCheckLabel = document.getElementById("doneCheckLabel");
+      const futureNote = document.getElementById("futureNote");
+      const futureNoteText = document.getElementById("futureNoteText");
       const doneStamp = document.getElementById("doneStamp");
       const progressBadge = document.getElementById("progressBadge");
       const dayTag = document.getElementById("dayTag");
@@ -704,9 +720,18 @@
       function updateLockState(key, isDone) {
         const todayKey = fmtKey(new Date());
         const isPastCompleted = isDone && key < todayKey && unlockedPastKey !== key;
+        const isFuture = key > todayKey;
 
-        doneCheck.disabled = isPastCompleted;
+        // 未來日期不能提前打卡；但舊版已誤打卡的未來日期，允許取消勾選。
+        doneCheck.disabled = isPastCompleted || (isFuture && !isDone);
         historyLockBar.classList.toggle("hidden", !isPastCompleted);
+        futureNote.classList.toggle("hidden", !isFuture);
+        futureNoteText.textContent = isDone
+          ? "這是未來日期，之前已提前打卡；如需修正，可以取消勾選。"
+          : "這一天還沒到，到了那天再來打卡。";
+        doneCheckLabel.textContent = isFuture
+          ? (isDone ? "取消這天的提前打卡" : "這一天還沒到")
+          : (key === todayKey ? "今日已完成一捨" : "標記這天完成");
       }
 
       function render(idx) {
@@ -728,6 +753,9 @@
         dayIndexLabel.textContent = `Day ${currentIndex + 1} / ${totalDays}`;
         counterLabel.textContent = `Item . ${String(currentIndex + 1).padStart(3, "0")} / ${totalDays}`;
 
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalDays - 1;
+
         doneCheck.checked = isDone;
         renderRoundStamp(entry);
         updateLockState(key, isDone);
@@ -748,6 +776,11 @@
       doneCheck.addEventListener("change", () => {
         const d = dates[currentIndex];
         const key = fmtKey(d);
+        if (doneCheck.checked && key > fmtKey(new Date())) {
+          doneCheck.checked = false;
+          updateLockState(key, false);
+          return;
+        }
         if (doneCheck.checked) {
           doneMap[key] = pickRandomStamp(currentIndex);
         } else {
@@ -782,6 +815,10 @@
       });
 
       importBtn.addEventListener("click", () => {
+        if (Object.keys(doneMap).length > 0 &&
+            !window.confirm("匯入會覆蓋目前的打卡紀錄，確定要繼續嗎？")) {
+          return;
+        }
         importFile.value = "";
         importFile.click();
       });
