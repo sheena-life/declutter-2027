@@ -508,6 +508,7 @@
     .cal-cell.is-selected { background: var(--accent); color: #ffffff; }
     .cal-cell.is-selected .cal-mark { color: #ffffff; }
     .cal-cell.is-future { color: var(--muted); }
+    .cal-cell.is-selected { color: #ffffff; }
     .cal-cell:disabled { opacity: 0.35; background: transparent; }
 
     .cheer-msg {
@@ -559,7 +560,7 @@
     <header>
       <h1>2027 一日一捨日曆</h1>
       <span class="subtitle">每天一件小事，輕盈過日子</span>
-      <p class="warmup-note">2026/12/9 起暖身練習，陪你輕盈走完 2027。</p>
+      <p class="warmup-note">不管哪天加入，今天就是你的 Day 1，陪你輕盈走完 389 天。</p>
     </header>
 
     <div class="toolbar">
@@ -629,7 +630,7 @@
       <div class="help-panel hidden" id="helpPanel">
         <h2>怎麼玩？</h2>
         <ol>
-          <li>每天打開，看今天的小任務，花幾分鐘完成它。</li>
+          <li>你第一次打開網站的這天，就是你的 Day 1。每天看今天的小任務，花幾分鐘完成它。</li>
           <li>做完後勾選「今日已完成一捨」，就會蓋上完成印章。</li>
           <li>忘記打卡沒關係，可以切回過去的日子補上；未來的日子不能先打卡喔。</li>
         </ol>
@@ -639,6 +640,10 @@
           <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去。</li>
           <li>打卡紀錄存在你這台手機的瀏覽器裡，換手機前記得先按「匯出備份」，到新手機再「匯入還原」。</li>
           <li>建議把網站加入手機主畫面，每天點開就像用 App 一樣方便。</li>
+          <li>想從頭開始的話，可以按下面的「重新開始」，今天會變成新的 Day 1（舊紀錄會清除）。</li>
+        </ul>
+        <p><button type="button" id="resetBtn">重新開始（清除紀錄）</button></p>
+        <ul class="hidden">
         </ul>
       </div>
 
@@ -692,11 +697,27 @@
       const ELEMENT_KEY = "declutter_2027_element_v1";
       const VALID_ELEMENTS = ["jin", "mu", "shui", "huo", "tu"];
 
-      const startDate = new Date(2026, 11, 9);
       const totalDays = 389;
-      const dates = [];
-      for (let i = 0; i < totalDays; i++) {
-        dates.push(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i));
+      const START_KEY = "declutter_2027_start_v1";
+      let startDate = null;
+      let dates = [];
+
+      function parseKey(key) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+        return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+      }
+
+      function keyOf(d) {
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${d.getFullYear()}-${m}-${day}`;
+      }
+
+      function buildDates() {
+        dates = [];
+        for (let i = 0; i < totalDays; i++) {
+          dates.push(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i));
+        }
       }
 
       function normalizeEntry(val) {
@@ -725,6 +746,31 @@
       } catch (e) {
         doneMap = {};
       }
+
+      // 每個人加入那天是 Day 1；舊使用者以最早的完成日推算，沒有紀錄就從今天開始。
+      (function initStartDate() {
+        const today = new Date();
+        const todayKey = keyOf(today);
+        let saved = null;
+        try { saved = parseKey(localStorage.getItem(START_KEY)); } catch (e) {}
+        if (saved && keyOf(saved) <= todayKey) {
+          startDate = saved;
+        } else {
+          const pastKeys = Object.keys(doneMap).filter((k) => k <= todayKey).sort();
+          startDate = pastKeys.length ? parseKey(pastKeys[0])
+            : new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          try { localStorage.setItem(START_KEY, keyOf(startDate)); } catch (e) {}
+        }
+        // 自動清掉未來日期的提前打卡
+        let cleaned = false;
+        Object.keys(doneMap).forEach((k) => {
+          if (k > todayKey) { delete doneMap[k]; cleaned = true; }
+        });
+        if (cleaned) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap)); } catch (e) {}
+        }
+        buildDates();
+      })();
 
       const dateSelect = document.getElementById("dateSelect");
       const prevBtn = document.getElementById("prevBtn");
@@ -763,6 +809,7 @@
       const calGrid = document.getElementById("calGrid");
       const prevMonthBtn = document.getElementById("prevMonthBtn");
       const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const resetBtn = document.getElementById("resetBtn");
 
       let msgTimer = null;
       let unlockedPastKey = "";
@@ -882,12 +929,16 @@
         }
       }
 
-      dates.forEach((d, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
-        dateSelect.appendChild(opt);
-      });
+      function buildDateSelect() {
+        dateSelect.innerHTML = "";
+        dates.forEach((d, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
+          dateSelect.appendChild(opt);
+        });
+      }
+      buildDateSelect();
 
       function findTodayIndex() {
         const todayKey = fmtKey(new Date());
@@ -974,8 +1025,9 @@
 
       function renderCalendar() {
         calTitle.textContent = `${calYear}年 ${calMonth + 1}月`;
-        prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
-        nextMonthBtn.disabled = calYear === 2028 && calMonth === 0;
+        const endDate = dates[totalDays - 1];
+        prevMonthBtn.disabled = calYear === startDate.getFullYear() && calMonth === startDate.getMonth();
+        nextMonthBtn.disabled = calYear === endDate.getFullYear() && calMonth === endDate.getMonth();
         calGrid.innerHTML = "";
         ["日", "一", "二", "三", "四", "五", "六"].forEach((w) => {
           const el = document.createElement("span");
@@ -1026,7 +1078,7 @@
         weekdayLabel.textContent = WEEKDAYS[d.getDay()];
         taskTitle.textContent = task[0];
         taskDesc.textContent = task[1];
-        dayTag.textContent = d.getFullYear() === 2027 ? "2027 一日一捨" : "暖身練習";
+        dayTag.textContent = currentIndex < 7 ? "暖身練習" : "一日一捨";
         dayIndexLabel.textContent = `Day ${currentIndex + 1} / ${totalDays}`;
         counterLabel.textContent = `Item . ${String(currentIndex + 1).padStart(3, "0")} / ${totalDays}`;
 
@@ -1110,10 +1162,27 @@
         }
       });
 
+      resetBtn.addEventListener("click", () => {
+        if (!window.confirm("確定要重新開始嗎？目前的打卡紀錄會清除，今天會變成新的 Day 1。")) return;
+        const today = new Date();
+        startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        doneMap = {};
+        unlockedPastKey = "";
+        try {
+          localStorage.setItem(START_KEY, fmtKey(startDate));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap));
+        } catch (e) {}
+        buildDates();
+        buildDateSelect();
+        render(0);
+        showCheer("新的 Day 1，從今天開始輕盈過日子。");
+      });
+
       exportBtn.addEventListener("click", () => {
         const payload = {
           app: "2027 一日一捨日曆",
-          version: 4,
+          version: 5,
+          startDate: fmtKey(startDate),
           exportedAt: new Date().toISOString(),
           element: document.body.getAttribute("data-element") || "mu",
           doneMap: doneMap
@@ -1159,8 +1228,20 @@
               }
             });
 
+            const importTodayKey = fmtKey(new Date());
+            Object.keys(cleanedMap).forEach((k) => {
+              if (k > importTodayKey) delete cleanedMap[k];
+            });
             doneMap = cleanedMap;
             unlockedPastKey = "";
+            const importedStart = parseKey(parsed.startDate);
+            if (importedStart && fmtKey(importedStart) <= importTodayKey) {
+              startDate = importedStart;
+              try { localStorage.setItem(START_KEY, fmtKey(startDate)); } catch (e) {}
+              buildDates();
+              buildDateSelect();
+              currentIndex = findTodayIndex();
+            }
             saveDoneMap();
 
             if (parsed.element && VALID_ELEMENTS.includes(parsed.element)) {
