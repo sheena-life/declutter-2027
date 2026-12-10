@@ -216,12 +216,6 @@
       cursor: not-allowed;
     }
 
-    #dateSelect {
-      flex: 1 1 170px;
-      min-width: 150px;
-      max-width: 100%;
-    }
-
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -563,6 +557,48 @@
 
     .hidden { display: none; }
 
+    /* 22版：週末特別、搜尋、列印工具 */
+    .sheet.is-weekend { border: 1.5px dashed #b23a2e; }
+    .sheet.is-weekend .task-icon svg { width: 54px; height: 54px; }
+    .weekend-tag {
+      display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.25); color: #fff; font-size: 0.72rem; font-weight: 700;
+    }
+    .cal-stamp-rare { border-color: #a67c00 !important; color: #a67c00 !important; }
+    .cal-search { margin: 8px 0 4px; }
+    .cal-search input, .print-tools input {
+      width: 100%; box-sizing: border-box; font: inherit; font-size: 0.88rem;
+      padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--card); color: var(--ink);
+    }
+    .search-results { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px; }
+    .search-results button {
+      text-align: left; font-size: 0.86rem; padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink);
+    }
+    .search-results .search-empty { font-size: 0.84rem; color: var(--muted); padding: 4px 2px; }
+    .print-tools { display: flex; gap: 6px; margin: 8px 0 2px; }
+    .print-tools input { flex: 1 1 auto; min-width: 0; }
+    .print-tools button { flex: none; }
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .wrap, .milestone-overlay { display: none !important; }
+      #printArea { display: block !important; color: #222; font-family: "Noto Sans TC", sans-serif; }
+      #printArea h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: 0.05em; }
+      #printArea .print-name { font-size: 12pt; margin: 0 0 8pt; }
+      #printArea .print-url { font-size: 9pt; color: #666; margin-top: 8pt; }
+      #printArea table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      #printArea th { font-size: 10pt; padding: 3pt; border: 1px solid #999; }
+      #printArea th.is-red { color: #b23a2e; }
+      #printArea td { height: 78pt; vertical-align: top; border: 1px solid #999; padding: 3pt 4pt; font-size: 9pt; line-height: 1.3; }
+      #printArea td.is-weekend, #printArea td.is-holiday { color: #b23a2e; }
+      #printArea td .p-day { font-size: 13pt; font-weight: 700; }
+      #printArea td .p-box { float: right; width: 11pt; height: 11pt; border: 1.2pt solid #555; border-radius: 2pt; }
+      #printArea td .p-task { display: block; margin-top: 2pt; }
+      #printArea td .p-note { display: block; font-size: 8pt; color: #b23a2e; font-weight: 700; }
+    }
+
     @media (min-width: 561px) {
       body { padding: 14px; }
       h1 { font-size: 1.3rem; }
@@ -578,10 +614,6 @@
         flex: 1 1 auto;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-      }
-      #dateSelect {
-        flex: 1 1 128px;
-        min-width: 118px;
       }
       .action-row {
         justify-content: space-between;
@@ -693,7 +725,6 @@
           <button type="button" id="todayBtn">今天</button>
           <button type="button" id="nextBtn">後一天</button>
         </div>
-        <select id="dateSelect" aria-label="選擇日期"></select>
       </div>
 
       <div class="action-row">
@@ -724,7 +755,16 @@
           <button type="button" id="nextMonthBtn">下個月</button>
         </div>
         <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-search">
+          <input type="search" id="taskSearch" placeholder="搜尋任務（例如：冰箱）" aria-label="搜尋任務" />
+          <div class="search-results hidden" id="searchResults"></div>
+        </div>
+        <div class="print-tools">
+          <input type="text" id="printName" placeholder="姓名（可不填）" aria-label="列印名字" maxlength="20" />
+          <button type="button" id="printBtn">列印這個月</button>
+        </div>
       </div>
+      <div id="printArea" aria-hidden="true"></div>
 
       <div class="help-panel hidden" id="helpPanel">
         <h2>怎麼玩？</h2>
@@ -763,7 +803,7 @@
     <article class="sheet" id="calendarSheet">
       <div class="sheet-top">
         <span id="dayTag">日常練習</span>
-                <span id="dayIndexLabel">預習第 1 天</span>
+                <span><span id="dayIndexLabel">預習第 1 天</span><span class="weekend-tag hidden" id="weekendTag">週末</span></span>
       </div>
       <div class="holes" aria-hidden="true">
         <span class="hole"></span>
@@ -844,6 +884,8 @@
       ];
       const STAMP_STYLES = ["single", "double", "dashed"];
       const STAMP_WORDS = ["已捨", "放手", "清爽", "完成", "輕盈", "留白"];
+      const RARE_STAMP_WORDS = ["大吉", "圓滿", "平安", "如意"];
+      const RARE_STAMP_COLOR = "#a67c00";
       const STAMP_TILTS = [-6, -4, -2, 3, 5, 6];
       const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
       const STORAGE_KEY = "declutter_2027_done_v1";
@@ -864,9 +906,10 @@
         }
         if (typeof val === "object" && val.completed === true) {
           const style = STAMP_STYLES.includes(val.style) ? val.style : "single";
-          const word = STAMP_WORDS.includes(val.word) ? val.word : "已捨";
+          const word = (STAMP_WORDS.includes(val.word) || RARE_STAMP_WORDS.includes(val.word)) ? val.word : "已捨";
           const tilt = typeof val.tilt === "number" ? val.tilt : -4;
-          return { completed: true, style: style, word: word, tilt: tilt };
+          const rare = val.rare === true || RARE_STAMP_WORDS.includes(word);
+          return { completed: true, style: style, word: word, tilt: tilt, rare: rare };
         }
         return null;
       }
@@ -897,7 +940,6 @@
         }
       })();
 
-      const dateSelect = document.getElementById("dateSelect");
       const prevBtn = document.getElementById("prevBtn");
       const todayBtn = document.getElementById("todayBtn");
       const nextBtn = document.getElementById("nextBtn");
@@ -939,6 +981,8 @@
       const nextMonthBtn = document.getElementById("nextMonthBtn");
       const resetBtn = document.getElementById("resetBtn");
       const holidayLabel = document.getElementById("holidayLabel");
+      const sheetEl = document.getElementById("calendarSheet");
+      const weekendTag = document.getElementById("weekendTag");
       const lunarLabel = document.getElementById("lunarLabel");
       const cardEl = document.querySelector(".card");
 
@@ -999,8 +1043,11 @@
         const prevWord = prevEntry ? prevEntry.word : "";
         const prevStyle = prevEntry ? prevEntry.style : "";
 
-        const wordCandidates = STAMP_WORDS.filter((w) => w !== prevWord && w !== lastDrawnWord);
-        const wordPool = wordCandidates.length > 0 ? wordCandidates : STAMP_WORDS;
+        // 盲盒郵戳：約10%抽稀有字，其餘常用字；抽到的字寫入該天紀錄，不重抽
+        const isRareDraw = Math.random() < 0.10;
+        const wordList = isRareDraw ? RARE_STAMP_WORDS : STAMP_WORDS;
+        const wordCandidates = wordList.filter((w) => w !== prevWord && w !== lastDrawnWord);
+        const wordPool = wordCandidates.length > 0 ? wordCandidates : wordList;
         const word = wordPool[Math.floor(Math.random() * wordPool.length)];
 
         const styleCandidates = STAMP_STYLES.filter((s) => s !== prevStyle && s !== lastDrawnStyle);
@@ -1011,23 +1058,24 @@
 
         lastDrawnWord = word;
         lastDrawnStyle = style;
-        return { completed: true, style: style, word: word, tilt: tilt };
+        return { completed: true, style: style, word: word, tilt: tilt, rare: isRareDraw };
       }
 
       function buildRoundStampSVG(entry, dateKey) {
         const word = entry.word || "已捨";
+        const ink = entry.rare ? RARE_STAMP_COLOR : "var(--accent)";
         const tilt = typeof entry.tilt === "number" ? entry.tilt : -4;
         const dateText = dateKey ? dateKey.replaceAll("-", ".") : "";
         return `
           <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" opacity="0.88">
-            <g transform="rotate(${tilt} 75 50)" fill="none" stroke="var(--accent)" stroke-linecap="round">
+            <g transform="rotate(${tilt} 75 50)" fill="none" stroke="${ink}" stroke-linecap="round">
               <circle cx="46" cy="50" r="38" stroke-width="2.6" stroke-dasharray="6 4" />
               <circle cx="46" cy="50" r="31" stroke-width="1.3" />
               <path d="M86 34c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
               <path d="M86 50c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
               <path d="M86 66c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
             </g>
-            <g transform="rotate(${tilt} 75 50)" fill="var(--accent)" text-anchor="middle">
+            <g transform="rotate(${tilt} 75 50)" fill="${ink}" text-anchor="middle">
               <text x="46" y="50" font-size="19" font-weight="800" letter-spacing="3">${word}</text>
               <text x="46" y="68" font-size="9.5" font-weight="600" letter-spacing="0.5">${dateText}</text>
             </g>
@@ -1035,28 +1083,8 @@
         `;
       }
 
-      function refreshDateSelectLabels() {
-        for (let idx = 0; idx < dates.length; idx++) {
-          const opt = dateSelect.options[idx];
-          if (!opt) continue;
-          const d = dates[idx];
-          const key = fmtKey(d);
-          const entry = doneMap[key];
-          const base = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
-          if (entry && entry.completed) {
-            opt.textContent = `✓ ${base} · ${entry.word}`;
-          } else {
-            opt.textContent = base;
-          }
-        }
-      }
-
-      dates.forEach((d, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
-        dateSelect.appendChild(opt);
-      });
+      // 22版：日期下拉選單已移除，跳日期用月曆總覽；保留空函式避免舊呼叫出錯
+      function refreshDateSelectLabels() {}
 
       function findTodayIndex() {
         const todayKey = fmtKey(new Date());
@@ -1303,7 +1331,7 @@
             const dow = d.getDay();
             if (dow === 0 || dow === 6) btn.classList.add("is-weekend");
             btn.innerHTML = isDone
-              ? `${day}<span class="cal-mark cal-stamp">${entry.word}</span>`
+              ? `${day}<span class="cal-mark cal-stamp${entry.rare ? " cal-stamp-rare" : ""}">${entry.word}</span>`
               : `${day}<span class="cal-mark">${holiday ? holiday : "&nbsp;"}</span>`;
             if (holiday) btn.title = holiday;
             btn.addEventListener("click", () => render(idx));
@@ -1327,8 +1355,6 @@
         const entry = doneMap[key];
         const isDone = Boolean(entry && entry.completed);
 
-        refreshDateSelectLabels();
-        dateSelect.value = String(currentIndex);
         ymLabel.textContent = `${d.getFullYear()}年 ${d.getMonth() + 1}月`;
         dayNumLabel.textContent = String(d.getDate());
         weekdayLabel.textContent = WEEKDAYS[d.getDay()];
@@ -1352,7 +1378,10 @@
         const holidayName = HOLIDAYS[key];
         holidayLabel.textContent = holidayName ? `放假日 · ${holidayName}` : "";
         holidayLabel.classList.toggle("hidden", !holidayName);
-        const isRedDay = d.getDay() === 0 || d.getDay() === 6 || Boolean(holidayName);
+        const isWeekendDay = d.getDay() === 0 || d.getDay() === 6;
+        if (sheetEl) sheetEl.classList.toggle("is-weekend", isWeekendDay);
+        if (weekendTag) weekendTag.classList.toggle("hidden", !isWeekendDay);
+        const isRedDay = isWeekendDay || Boolean(holidayName);
         weekdayLabel.classList.toggle("is-red", isRedDay);
         dayNumLabel.classList.toggle("is-red", isRedDay);
         const lunar = lunarInfo(key);
@@ -1404,8 +1433,6 @@
       prevBtn.addEventListener("click", () => render(currentIndex - 1));
       nextBtn.addEventListener("click", () => render(currentIndex + 1));
       todayBtn.addEventListener("click", () => render(findTodayIndex()));
-      dateSelect.addEventListener("change", (e) => render(Number(e.target.value)));
-
       unlockHistoryBtn.addEventListener("click", () => {
         unlockedPastKey = fmtKey(dates[currentIndex]);
         const entry = doneMap[unlockedPastKey];
@@ -1523,6 +1550,72 @@
         };
         reader.readAsText(file, "UTF-8");
       });
+
+      // 22版：搜尋任務（月曆面板內，主畫面不放）
+      const taskSearch = document.getElementById("taskSearch");
+      const searchResults = document.getElementById("searchResults");
+      function renderSearchResults(q) {
+        const query = (q || "").trim();
+        if (!query) { searchResults.classList.add("hidden"); searchResults.innerHTML = ""; return; }
+        const hits = [];
+        TASKS.forEach((t, idx) => {
+          if (hits.length >= 12) return;
+          if (t[0].includes(query) || t[1].includes(query)) hits.push(idx);
+        });
+        if (hits.length === 0) {
+          searchResults.innerHTML = `<div class="search-empty">找不到「${query}」相關任務，換個關鍵字試試。</div>`;
+        } else {
+          searchResults.innerHTML = "";
+          hits.forEach((idx) => {
+            const d = dates[idx];
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = `${d.getMonth() + 1}/${d.getDate()} · ${TASKS[idx][0]}`;
+            b.addEventListener("click", () => { render(idx); searchResults.classList.add("hidden"); });
+            searchResults.appendChild(b);
+          });
+        }
+        searchResults.classList.remove("hidden");
+      }
+      if (taskSearch) taskSearch.addEventListener("input", (e) => renderSearchResults(e.target.value));
+
+      // 22版：列印月曆（A4一頁，系統列印／存PDF）
+      const printBtn = document.getElementById("printBtn");
+      const printName = document.getElementById("printName");
+      const printArea = document.getElementById("printArea");
+      function buildPrintSheet() {
+        const name = (printName && printName.value ? printName.value.trim() : "");
+        const y = calYear, m = calMonth;
+        const firstWeekday = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        let cells = "";
+        for (let i = 0; i < firstWeekday; i++) cells += "<td></td>";
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(y, m, day);
+          const key = fmtKey(d);
+          const idx = dates.findIndex((x) => fmtKey(x) === key);
+          const task = idx >= 0 ? TASKS[idx][0] : "";
+          const short = task.length > 12 ? task.slice(0, 12) + "…" : task;
+          const holiday = HOLIDAYS[key] || "";
+          const lunar = lunarInfo(key);
+          const worship = lunar.day === 1 || lunar.day === 15;
+          const cls = (d.getDay() === 0 || d.getDay() === 6 || holiday) ? ' class="is-weekend"' : "";
+          cells += `<td${cls}><span class="p-box"></span><span class="p-day">${day}</span>` +
+            `<span class="p-task">${short}</span>` +
+            (holiday ? `<span class="p-note">${holiday}</span>` : "") +
+            (worship ? `<span class="p-note">初一十五 · 香爐</span>` : "") + `</td>`;
+          if ((firstWeekday + day) % 7 === 0) cells += "</tr><tr>";
+        }
+        const tail = (firstWeekday + daysInMonth) % 7;
+        if (tail !== 0) { for (let i = tail; i < 7; i++) cells += "<td></td>"; }
+        printArea.innerHTML =
+          `<h1>${y}年 ${m + 1}月 · 一日一捨</h1>` +
+          (name ? `<p class="print-name">姓名：${name}</p>` : "") +
+          `<table><thead><tr>${["日","一","二","三","四","五","六"].map((w, i) => `<th${(i === 0 || i === 6) ? ' class="is-red"' : ""}>${w}</th>`).join("")}</tr></thead>` +
+          `<tbody><tr>${cells}</tr></tbody></table>` +
+          `<p class="print-url">sheena-life.github.io/declutter-2027/</p>`;
+      }
+      if (printBtn) printBtn.addEventListener("click", () => { buildPrintSheet(); window.print(); });
 
       render(currentIndex);
     })();
