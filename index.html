@@ -512,6 +512,16 @@
     .cal-cell.is-holiday { color: #b23a2e; }
     .cal-cell.is-holiday .cal-mark { color: #b23a2e; }
     .cal-cell.is-selected.is-holiday, .cal-cell.is-selected.is-holiday .cal-mark { color: #ffffff; }
+    .cal-cell.is-weekend { color: #b23a2e; }
+    .cal-cell.is-selected.is-weekend { color: #ffffff; }
+    .weekday.is-red { color: #b23a2e; }
+    .lunar-label { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+    @keyframes tearPage {
+      0% { transform: perspective(900px) rotateX(0deg); opacity: 1; }
+      45% { transform: perspective(900px) rotateX(-14deg) translateY(-6px); opacity: 0.55; }
+      100% { transform: perspective(900px) rotateX(0deg); opacity: 1; }
+    }
+    .card.tearing { animation: tearPage 0.38s ease; transform-origin: top center; }
     .holiday-label {
       display: inline-block;
       margin-top: 4px;
@@ -573,7 +583,7 @@
     <header>
       <h1>2027 一日一捨日曆</h1>
       <span class="subtitle">每天一件小事，輕盈過日子</span>
-      <p class="warmup-note">2026/12/9–12/31 先預習，2027/1/1 正式開始，陪你輕盈走完一整年。</p>
+      <p class="warmup-note">12 月先預習，2027 一起輕盈。</p>
     </header>
 
     <div class="toolbar">
@@ -651,7 +661,7 @@
         <h2>小提醒</h2>
         <ul>
           <li>上面的金木水火土可以換網站顏色，選你喜歡的。</li>
-          <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去；紅色字是放假日（依人事行政總處辦公日曆表，含補假）。</li>
+          <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去；紅色字是星期六、日與放假日（依人事行政總處辦公日曆表，含補假），任務卡上也看得到農曆日期。</li>
           <li>打卡紀錄存在你這台手機的瀏覽器裡，換手機前記得先按「匯出備份」，到新手機再「匯入還原」。</li>
           <li>建議把網站加入手機主畫面，每天點開就像用 App 一樣方便。</li>
           <li>想清除自己的打卡紀錄重新來過，可以按下面的「清除紀錄」。</li>
@@ -681,6 +691,7 @@
         <div class="day-num" id="dayNumLabel">9</div>
         <div class="weekday" id="weekdayLabel">星期三</div>
         <div><span class="holiday-label hidden" id="holidayLabel"></span></div>
+        <div class="lunar-label" id="lunarLabel"></div>
         <div class="task-title" id="taskTitle">丟掉錢包裡過期的發票與收據</div>
         <div class="task-desc" id="taskDesc">把累積在皮夾與口袋的紙張整理出來，讓每天拿取卡片更俐落。</div>
         <div class="round-stamp-box" id="doneStamp" aria-label="已完成圓章"></div>
@@ -798,6 +809,8 @@
       const nextMonthBtn = document.getElementById("nextMonthBtn");
       const resetBtn = document.getElementById("resetBtn");
       const holidayLabel = document.getElementById("holidayLabel");
+      const lunarLabel = document.getElementById("lunarLabel");
+      const cardEl = document.querySelector(".card");
 
       let msgTimer = null;
       let unlockedPastKey = "";
@@ -932,6 +945,20 @@
 
       let currentIndex = findTodayIndex();
 
+      const LUNAR_STARTS = [["2026-12-09", 11, 0], ["2027-01-08", 12, 0], ["2027-02-06", 1, 0], ["2027-03-08", 2, 0], ["2027-04-07", 3, 0], ["2027-05-06", 4, 0], ["2027-06-05", 5, 0], ["2027-07-04", 6, 0], ["2027-08-02", 7, 0], ["2027-09-01", 8, 0], ["2027-09-30", 9, 0], ["2027-10-29", 10, 0], ["2027-11-28", 11, 0], ["2027-12-28", 12, 0]];
+      const LUNAR_MONTHS = ["", "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "臘月"];
+      const LUNAR_DAYS = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+        "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+        "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+      function lunarText(key) {
+        let cur = null;
+        for (const item of LUNAR_STARTS) {
+          if (item[0] <= key) cur = item; else break;
+        }
+        if (!cur) return "";
+        const diff = Math.round((new Date(key + "T12:00:00") - new Date(cur[0] + "T12:00:00")) / 86400000);
+        return `農曆${cur[2] ? "閏" : ""}${LUNAR_MONTHS[cur[1]]}${LUNAR_DAYS[diff + 1]}`;
+      }
       const HOLIDAYS = {
         "2026-12-25": "行憲紀念日",
         "2027-01-01": "元旦",
@@ -1075,6 +1102,8 @@
             if (key > todayKey) btn.classList.add("is-future");
             const holiday = HOLIDAYS[key];
             if (holiday) btn.classList.add("is-holiday");
+            const dow = new Date(year, month, day).getDay();
+            if (dow === 0 || dow === 6) btn.classList.add("is-weekend");
             const mark = isDone ? "✓ " + entry.word : (holiday ? holiday : "&nbsp;");
             btn.innerHTML = `${day}<span class="cal-mark">${mark}</span>`;
             if (holiday) btn.title = holiday;
@@ -1084,7 +1113,14 @@
         }
       }
 
+      let firstRender = true;
       function render(idx) {
+        if (!firstRender && cardEl) {
+          cardEl.classList.remove("tearing");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("tearing");
+        }
+        firstRender = false;
         currentIndex = Math.max(0, Math.min(totalDays - 1, idx));
         const d = dates[currentIndex];
         const key = fmtKey(d);
@@ -1115,6 +1151,8 @@
         const holidayName = HOLIDAYS[key];
         holidayLabel.textContent = holidayName ? `放假日 · ${holidayName}` : "";
         holidayLabel.classList.toggle("hidden", !holidayName);
+        weekdayLabel.classList.toggle("is-red", d.getDay() === 0 || d.getDay() === 6 || Boolean(holidayName));
+        lunarLabel.textContent = lunarText(key);
 
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === totalDays - 1;
