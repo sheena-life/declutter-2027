@@ -764,8 +764,6 @@
           <button type="button" id="printBtn">列印這個月</button>
         </div>
       </div>
-      <div id="printArea" aria-hidden="true"></div>
-
       <div class="help-panel hidden" id="helpPanel">
         <h2>怎麼玩？</h2>
         <ol>
@@ -827,6 +825,8 @@
       </div>
     </article>
   </div>
+
+  <div id="printArea" aria-hidden="true"></div>
 
   <div class="milestone-overlay hidden" id="milestoneOverlay" role="dialog" aria-modal="true" aria-labelledby="milestoneTitle">
     <div class="milestone-card" id="milestoneCard">
@@ -1580,9 +1580,13 @@
       if (taskSearch) taskSearch.addEventListener("input", (e) => renderSearchResults(e.target.value));
 
       // 22版：列印月曆（A4一頁，系統列印／存PDF）
+      // 23版修復：主頁 window.print() 在 iPhone Safari / 加入主畫面後常無反應，
+      // 且 #printArea 原在 .wrap 內、@media print 把 .wrap 隱藏會印空白。
+      // 改為新視窗列印為主、被擋時下載列印頁 .html 為備援；@media print 保留作備援。
       const printBtn = document.getElementById("printBtn");
       const printName = document.getElementById("printName");
       const printArea = document.getElementById("printArea");
+      const escHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       function buildPrintSheet() {
         const name = (printName && printName.value ? printName.value.trim() : "");
         const y = calYear, m = calMonth;
@@ -1601,21 +1605,71 @@
           const worship = lunar.day === 1 || lunar.day === 15;
           const cls = (d.getDay() === 0 || d.getDay() === 6 || holiday) ? ' class="is-weekend"' : "";
           cells += `<td${cls}><span class="p-box"></span><span class="p-day">${day}</span>` +
-            `<span class="p-task">${short}</span>` +
-            (holiday ? `<span class="p-note">${holiday}</span>` : "") +
+            `<span class="p-task">${escHtml(short)}</span>` +
+            (holiday ? `<span class="p-note">${escHtml(holiday)}</span>` : "") +
             (worship ? `<span class="p-note">初一十五 · 香爐</span>` : "") + `</td>`;
           if ((firstWeekday + day) % 7 === 0) cells += "</tr><tr>";
         }
         const tail = (firstWeekday + daysInMonth) % 7;
         if (tail !== 0) { for (let i = tail; i < 7; i++) cells += "<td></td>"; }
-        printArea.innerHTML =
+        return (
           `<h1>${y}年 ${m + 1}月 · 一日一捨</h1>` +
-          (name ? `<p class="print-name">姓名：${name}</p>` : "") +
+          (name ? `<p class="print-name">姓名：${escHtml(name)}</p>` : "") +
           `<table><thead><tr>${["日","一","二","三","四","五","六"].map((w, i) => `<th${(i === 0 || i === 6) ? ' class="is-red"' : ""}>${w}</th>`).join("")}</tr></thead>` +
           `<tbody><tr>${cells}</tr></tbody></table>` +
-          `<p class="print-url">sheena-life.github.io/declutter-2027/</p>`;
+          `<p class="print-url">sheena-life.github.io/declutter-2027/</p>`
+        );
       }
-      if (printBtn) printBtn.addEventListener("click", () => { buildPrintSheet(); window.print(); });
+      function buildPrintHTML() {
+        const y = calYear, m = calMonth;
+        return "<!DOCTYPE html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">" +
+          "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+          `<title>${y}年 ${m + 1}月 一日一捨</title><style>` +
+          "@page { size: A4; margin: 12mm; }" +
+          "body { color: #222; font-family: \"Noto Sans TC\", sans-serif; margin: 0; }" +
+          "h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: 0.05em; }" +
+          ".print-name { font-size: 12pt; margin: 0 0 8pt; }" +
+          ".print-url { font-size: 9pt; color: #666; margin-top: 8pt; }" +
+          "table { width: 100%; border-collapse: collapse; table-layout: fixed; }" +
+          "th { font-size: 10pt; padding: 3pt; border: 1px solid #999; }" +
+          "th.is-red { color: #b23a2e; }" +
+          "td { height: 78pt; vertical-align: top; border: 1px solid #999; padding: 3pt 4pt; font-size: 9pt; line-height: 1.3; }" +
+          "td.is-weekend { color: #b23a2e; }" +
+          ".p-day { font-size: 13pt; font-weight: 700; }" +
+          ".p-box { float: right; width: 11pt; height: 11pt; border: 1.2pt solid #555; border-radius: 2pt; }" +
+          ".p-task { display: block; margin-top: 2pt; }" +
+          ".p-note { display: block; font-size: 8pt; color: #b23a2e; font-weight: 700; }" +
+          "</style></head><body>" + buildPrintSheet() +
+          "<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });<\/script>" +
+          "</body></html>";
+      }
+      function downloadPrintHTML(html) {
+        const y = calYear, m = calMonth;
+        const fileName = `${y}-${String(m + 1).padStart(2, "0")}-一日一捨.html`;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return fileName;
+      }
+      function openPrintWindow() {
+        const html = buildPrintHTML();
+        // 備援：主頁 #printArea 也填好，@media print 仍可用
+        if (printArea) printArea.innerHTML = buildPrintSheet();
+        let w = null;
+        try { w = window.open("", "_blank"); } catch (e) { w = null; }
+        if (!w || w.closed) {
+          const fileName = downloadPrintHTML(html);
+          alert("瀏覽器擋住了新視窗，已改為下載列印頁「" + fileName + "」，請開啟下載的檔案再列印或存成 PDF。");
+          return;
+        }
+        w.document.write(html);
+        w.document.close();
+        try { w.focus(); } catch (e) {}
+      }
+      if (printBtn) printBtn.addEventListener("click", openPrintWindow);
 
       render(currentIndex);
     })();
