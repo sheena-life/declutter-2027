@@ -374,15 +374,20 @@
       overflow-wrap: anywhere;
     }
 
+    .sheet-body { position: relative; }
     .round-stamp-box {
       display: none;
-      margin-top: 4px;
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
       line-height: 0;
+      pointer-events: none;
+      opacity: 0.94;
     }
 
     .round-stamp-box svg {
-      width: 94px;
-      height: 94px;
+      width: 84px;
+      height: 84px;
       overflow: visible;
     }
 
@@ -516,7 +521,7 @@
     .cal-cell.is-selected.is-weekend { color: #ffffff; }
     .weekday.is-red { color: #b23a2e; }
     .task-icon { display: flex; justify-content: center; margin: 6px 0 2px; color: var(--accent); }
-    .task-icon svg { width: 74px; height: 74px; }
+    .task-icon svg { width: 64px; height: 64px; }
     .lunar-label { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
     @keyframes tearPage {
       0% { transform: perspective(900px) rotateX(0deg); opacity: 1; }
@@ -561,7 +566,7 @@
       .day-num { font-size: 3.3rem; }
       .task-title { font-size: 1.32rem; margin: 16px 0 6px; }
       .sheet-body { padding: 16px 18px 20px; }
-      .round-stamp-box svg { width: 112px; height: 112px; }
+      .round-stamp-box svg { width: 96px; height: 96px; }
     }
 
     @media (max-width: 560px) {
