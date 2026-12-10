@@ -107,7 +107,14 @@
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.92rem;
+    }
+
+    .warmup-note {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin: 2px 0 0;
     }
 
     .toolbar {
@@ -141,9 +148,10 @@
 
     .element-btn {
       font: inherit;
-      font-size: 0.8rem;
-      min-height: 28px;
-      padding: 2px 9px;
+      font-size: 0.88rem;
+      min-height: 34px;
+      min-width: 38px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--card);
@@ -156,6 +164,11 @@
       border-color: var(--accent);
       color: #ffffff;
       font-weight: 600;
+    }
+
+    .element-btn.active:hover {
+      background: var(--accent);
+      color: #ffffff;
     }
 
     .nav-panel {
@@ -184,7 +197,7 @@
 
     button, select {
       font: inherit;
-      min-height: 32px;
+      min-height: 38px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--card);
@@ -354,7 +367,7 @@
     }
 
     .task-desc {
-      font-size: 0.88rem;
+      font-size: 0.95rem;
       color: var(--muted);
       max-width: 480px;
       margin: 0 auto 8px;
@@ -383,6 +396,136 @@
       color: var(--muted);
       background: var(--card);
     }
+
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.5s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .progress-meta strong { color: var(--accent); }
+
+    .panel-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .panel-btn {
+      flex: 1 1 140px;
+      font-weight: 600;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .help-panel, .calendar-panel {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .help-panel h2 {
+      font-size: 0.95rem;
+      margin: 6px 0 4px;
+      color: var(--accent);
+    }
+
+    .help-panel h2:first-child { margin-top: 0; }
+    .help-panel ol, .help-panel ul { margin: 0; padding-left: 1.3em; }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cal-title { font-weight: 700; color: var(--accent); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+
+    .cal-cell {
+      min-height: 44px;
+      padding: 3px 0;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.88rem;
+      line-height: 1.25;
+    }
+
+    .cal-cell .cal-mark {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cal-cell.is-done { background: var(--accent-soft); border-color: var(--accent); }
+    .cal-cell.is-today { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+    .cal-cell.is-selected { background: var(--accent); color: #ffffff; }
+    .cal-cell.is-selected .cal-mark { color: #ffffff; }
+    .cal-cell.is-future { color: var(--muted); }
+    .cal-cell:disabled { opacity: 0.35; background: transparent; }
+
+    .cheer-msg {
+      width: 100%;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+      text-align: center;
+    }
+
+    @keyframes stampIn {
+      0% { transform: scale(1.9) rotate(-10deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .stamp-animate { animation: stampIn 0.45s ease-out; }
 
     .hidden { display: none; }
 
@@ -416,6 +559,7 @@
     <header>
       <h1>2027 一日一捨日曆</h1>
       <span class="subtitle">每天一件小事，輕盈過日子</span>
+      <p class="warmup-note">2026/12/9 起暖身練習，陪你輕盈走完 2027。</p>
     </header>
 
     <div class="toolbar">
@@ -426,6 +570,14 @@
         <button type="button" class="element-btn" data-element="shui">水</button>
         <button type="button" class="element-btn" data-element="huo">火</button>
         <button type="button" class="element-btn" data-element="tu">土</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap" aria-label="完成進度">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-meta">
+        <span>連續完成 <strong id="streakLabel">0</strong> 天</span>
+        <span id="badgeLabel">完成 7 天解鎖「輕盈啟程」</span>
       </div>
     </div>
 
@@ -460,6 +612,37 @@
         <button type="button" class="unlock-btn" id="unlockHistoryBtn">解鎖調整</button>
       </div>
 
+      <div class="panel-row">
+        <button type="button" class="panel-btn" id="calendarToggleBtn" aria-expanded="false">月曆總覽</button>
+        <button type="button" class="panel-btn" id="helpToggleBtn" aria-expanded="false">使用說明</button>
+      </div>
+
+      <div class="calendar-panel hidden" id="calendarPanel">
+        <div class="cal-head">
+          <button type="button" id="prevMonthBtn">上個月</button>
+          <span class="cal-title" id="calTitle"></span>
+          <button type="button" id="nextMonthBtn">下個月</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="help-panel hidden" id="helpPanel">
+        <h2>怎麼玩？</h2>
+        <ol>
+          <li>每天打開，看今天的小任務，花幾分鐘完成它。</li>
+          <li>做完後勾選「今日已完成一捨」，就會蓋上完成印章。</li>
+          <li>忘記打卡沒關係，可以切回過去的日子補上；未來的日子不能先打卡喔。</li>
+        </ol>
+        <h2>小提醒</h2>
+        <ul>
+          <li>上面的金木水火土可以換網站顏色，選你喜歡的。</li>
+          <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去。</li>
+          <li>打卡紀錄存在你這台手機的瀏覽器裡，換手機前記得先按「匯出備份」，到新手機再「匯入還原」。</li>
+          <li>建議把網站加入手機主畫面，每天點開就像用 App 一樣方便。</li>
+        </ul>
+      </div>
+
+      <p class="cheer-msg hidden" id="cheerMsg" role="status"></p>
       <p class="backup-note">打卡紀錄存在這台裝置的瀏覽器裡。換手機或清除瀏覽器資料前，請先匯出備份。</p>
       <p class="backup-msg hidden" id="backupMsg" role="status"></p>
     </div>
@@ -568,6 +751,18 @@
       const importBtn = document.getElementById("importBtn");
       const importFile = document.getElementById("importFile");
       const backupMsg = document.getElementById("backupMsg");
+      const progressFill = document.getElementById("progressFill");
+      const streakLabel = document.getElementById("streakLabel");
+      const badgeLabel = document.getElementById("badgeLabel");
+      const cheerMsg = document.getElementById("cheerMsg");
+      const calendarToggleBtn = document.getElementById("calendarToggleBtn");
+      const helpToggleBtn = document.getElementById("helpToggleBtn");
+      const calendarPanel = document.getElementById("calendarPanel");
+      const helpPanel = document.getElementById("helpPanel");
+      const calTitle = document.getElementById("calTitle");
+      const calGrid = document.getElementById("calGrid");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
 
       let msgTimer = null;
       let unlockedPastKey = "";
@@ -702,9 +897,49 @@
 
       let currentIndex = findTodayIndex();
 
+      const MILESTONES = [
+        [7, "輕盈啟程"], [30, "習慣養成"], [100, "百日留白"],
+        [200, "自在生活"], [365, "一年輕盈"], [389, "圓滿完成"]
+      ];
+      const CHEERS = ["做得好，今天又輕盈了一點。", "放手一件，心就空出一點位置。",
+        "小小一步，也是往前。", "完成！給自己一個微笑。", "輕盈過日子，你正在做到。"];
+
+      function doneCount() {
+        return Object.values(doneMap).filter((v) => v && v.completed).length;
+      }
+
+      function currentStreak() {
+        let idx = findTodayIndex();
+        const todayKey = fmtKey(dates[idx]);
+        if (!(doneMap[todayKey] && doneMap[todayKey].completed)) idx -= 1;
+        let streak = 0;
+        while (idx >= 0) {
+          const entry = doneMap[fmtKey(dates[idx])];
+          if (!(entry && entry.completed)) break;
+          streak += 1;
+          idx -= 1;
+        }
+        return streak;
+      }
+
       function updateProgressBadge() {
-        const count = Object.values(doneMap).filter((v) => v && v.completed).length;
+        const count = doneCount();
         progressBadge.textContent = `已完成 ${count} / ${totalDays} 天`;
+        progressFill.style.width = `${Math.round(count / totalDays * 100)}%`;
+        streakLabel.textContent = String(currentStreak());
+        const reached = MILESTONES.filter(([n]) => count >= n).pop();
+        const next = MILESTONES.find(([n]) => count < n);
+        badgeLabel.textContent = reached
+          ? `已解鎖「${reached[1]}」` + (next ? `，再 ${next[0] - count} 天解鎖「${next[1]}」` : "")
+          : `完成 ${next[0]} 天解鎖「${next[1]}」`;
+      }
+
+      let cheerTimer = null;
+      function showCheer(text) {
+        cheerMsg.textContent = text;
+        cheerMsg.classList.remove("hidden");
+        if (cheerTimer) clearTimeout(cheerTimer);
+        cheerTimer = setTimeout(() => cheerMsg.classList.add("hidden"), 5000);
       }
 
       function renderRoundStamp(entry) {
@@ -734,6 +969,48 @@
           : (key === todayKey ? "今日已完成一捨" : "標記這天完成");
       }
 
+      let calYear = dates[currentIndex].getFullYear();
+      let calMonth = dates[currentIndex].getMonth();
+
+      function renderCalendar() {
+        calTitle.textContent = `${calYear}年 ${calMonth + 1}月`;
+        prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
+        nextMonthBtn.disabled = calYear === 2028 && calMonth === 0;
+        calGrid.innerHTML = "";
+        ["日", "一", "二", "三", "四", "五", "六"].forEach((w) => {
+          const el = document.createElement("span");
+          el.className = "cal-weekday";
+          el.textContent = w;
+          calGrid.appendChild(el);
+        });
+        const firstWeekday = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        for (let i = 0; i < firstWeekday; i++) calGrid.appendChild(document.createElement("span"));
+        const todayKey = fmtKey(new Date());
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(calYear, calMonth, day);
+          const key = fmtKey(d);
+          const idx = dates.findIndex((x) => fmtKey(x) === key);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-cell";
+          if (idx < 0) {
+            btn.disabled = true;
+            btn.textContent = String(day);
+          } else {
+            const entry = doneMap[key];
+            const isDone = Boolean(entry && entry.completed);
+            if (isDone) btn.classList.add("is-done");
+            if (key === todayKey) btn.classList.add("is-today");
+            if (idx === currentIndex) btn.classList.add("is-selected");
+            if (key > todayKey) btn.classList.add("is-future");
+            btn.innerHTML = `${day}<span class="cal-mark">${isDone ? "✓ " + entry.word : "&nbsp;"}</span>`;
+            btn.addEventListener("click", () => render(idx));
+          }
+          calGrid.appendChild(btn);
+        }
+      }
+
       function render(idx) {
         currentIndex = Math.max(0, Math.min(totalDays - 1, idx));
         const d = dates[currentIndex];
@@ -760,7 +1037,33 @@
         renderRoundStamp(entry);
         updateLockState(key, isDone);
         updateProgressBadge();
+        calYear = d.getFullYear();
+        calMonth = d.getMonth();
+        renderCalendar();
       }
+
+      calendarToggleBtn.addEventListener("click", () => {
+        const open = calendarPanel.classList.toggle("hidden") === false;
+        calendarToggleBtn.setAttribute("aria-expanded", String(open));
+        if (open) renderCalendar();
+      });
+
+      helpToggleBtn.addEventListener("click", () => {
+        const open = helpPanel.classList.toggle("hidden") === false;
+        helpToggleBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      prevMonthBtn.addEventListener("click", () => {
+        calMonth -= 1;
+        if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener("click", () => {
+        calMonth += 1;
+        if (calMonth > 11) { calMonth = 0; calYear += 1; }
+        renderCalendar();
+      });
 
       prevBtn.addEventListener("click", () => render(currentIndex - 1));
       nextBtn.addEventListener("click", () => render(currentIndex + 1));
@@ -792,6 +1095,19 @@
         renderRoundStamp(doneMap[key]);
         updateLockState(key, doneCheck.checked);
         updateProgressBadge();
+        renderCalendar();
+        if (doneCheck.checked) {
+          doneStamp.classList.remove("stamp-animate");
+          void doneStamp.offsetWidth;
+          doneStamp.classList.add("stamp-animate");
+          const count = doneCount();
+          const milestone = MILESTONES.find(([n]) => n === count);
+          showCheer(milestone
+            ? `恭喜完成 ${count} 天，解鎖「${milestone[1]}」！`
+            : CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+        } else {
+          cheerMsg.classList.add("hidden");
+        }
       });
 
       exportBtn.addEventListener("click", () => {
