@@ -560,10 +560,6 @@
     /* 22版：週末特別、搜尋、列印工具 */
     .sheet.is-weekend { border: 1.5px dashed #b23a2e; }
     .sheet.is-weekend .task-icon svg { width: 54px; height: 54px; }
-    .weekend-tag {
-      display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px;
-      background: rgba(255,255,255,0.25); color: #fff; font-size: 0.72rem; font-weight: 700;
-    }
     .cal-stamp-rare { border-color: #a67c00 !important; color: #a67c00 !important; }
     .cal-search { margin: 8px 0 4px; }
     .cal-search input, .print-tools input {
@@ -699,7 +695,7 @@
     </header>
 
     <div class="toolbar">
-              <span class="pill" id="progressBadge">預習已完成 0 / 23 天</span>
+              <span class="pill" id="progressBadge">已完成 0 天</span>
       <span class="element-motto" id="elementMotto" aria-label="五行小字">生長</span>
       <div class="element-group" role="group" aria-label="五行版面切換">
         <button type="button" class="element-btn" data-element="jin">金</button>
@@ -801,7 +797,7 @@
     <article class="sheet" id="calendarSheet">
       <div class="sheet-top">
         <span id="dayTag">日常練習</span>
-                <span><span id="dayIndexLabel">預習第 1 天</span><span class="weekend-tag hidden" id="weekendTag">週末</span></span>
+                <span id="dayIndexLabel">預習期</span>
       </div>
       <div class="holes" aria-hidden="true">
         <span class="hole"></span>
@@ -982,7 +978,6 @@
       const resetBtn = document.getElementById("resetBtn");
       const holidayLabel = document.getElementById("holidayLabel");
       const sheetEl = document.getElementById("calendarSheet");
-      const weekendTag = document.getElementById("weekendTag");
       const lunarLabel = document.getElementById("lunarLabel");
       const cardEl = document.querySelector(".card");
 
@@ -1237,12 +1232,14 @@
         return streak;
       }
 
+      function rocYearMonth(y, m) { return `${y - 1911}年${m + 1}月（${y}）`; }
+
       function updateProgressBadge() {
         const previewDone = phaseCount(0, PREVIEW_DAYS - 1);
         const count = phaseCount(PREVIEW_DAYS, PREVIEW_DAYS + FORMAL_DAYS - 1);
         const todayIdx = findTodayIndex();
         if (todayIdx < PREVIEW_DAYS) {
-          progressBadge.textContent = `預習已完成 ${previewDone} / ${PREVIEW_DAYS} 天`;
+          progressBadge.textContent = `已完成 ${previewDone} 天`;
           progressFill.style.width = `${Math.round(previewDone / PREVIEW_DAYS * 100)}%`;
         } else {
           progressBadge.textContent = `已完成 ${count} / ${FORMAL_DAYS} 天`;
@@ -1295,7 +1292,7 @@
       let calMonth = dates[currentIndex].getMonth();
 
       function renderCalendar() {
-        calTitle.textContent = `${calYear}年 ${calMonth + 1}月`;
+        calTitle.textContent = rocYearMonth(calYear, calMonth);
         prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
         nextMonthBtn.disabled = calYear === 2027 && calMonth === 11;
         calGrid.innerHTML = "";
@@ -1355,7 +1352,7 @@
         const entry = doneMap[key];
         const isDone = Boolean(entry && entry.completed);
 
-        ymLabel.textContent = `${d.getFullYear()}年 ${d.getMonth() + 1}月`;
+        ymLabel.textContent = rocYearMonth(d.getFullYear(), d.getMonth());
         dayNumLabel.textContent = String(d.getDate());
         weekdayLabel.textContent = WEEKDAYS[d.getDay()];
         taskTitle.textContent = task[0];
@@ -1364,7 +1361,7 @@
         taskIcon.innerHTML = TASK_ICONS[task[2]];
         if (currentIndex < PREVIEW_DAYS) {
           dayTag.textContent = "預習期";
-          dayIndexLabel.textContent = `預習第 ${currentIndex + 1} 天`;
+          dayIndexLabel.textContent = "預習期";
           counterLabel.textContent = "2027 正式開始前，先暖身練習";
         } else if (currentIndex < PREVIEW_DAYS + FORMAL_DAYS - 1) {
           dayTag.textContent = "2027 一日一捨";
@@ -1380,7 +1377,6 @@
         holidayLabel.classList.toggle("hidden", !holidayName);
         const isWeekendDay = d.getDay() === 0 || d.getDay() === 6;
         if (sheetEl) sheetEl.classList.toggle("is-weekend", isWeekendDay);
-        if (weekendTag) weekendTag.classList.toggle("hidden", !isWeekendDay);
         const isRedDay = isWeekendDay || Boolean(holidayName);
         weekdayLabel.classList.toggle("is-red", isRedDay);
         dayNumLabel.classList.toggle("is-red", isRedDay);
@@ -1613,7 +1609,7 @@
         const tail = (firstWeekday + daysInMonth) % 7;
         if (tail !== 0) { for (let i = tail; i < 7; i++) cells += "<td></td>"; }
         return (
-          `<h1>${y}年 ${m + 1}月 · 一日一捨</h1>` +
+          `<h1>${rocYearMonth(y, m)} · 一日一捨</h1>` +
           (name ? `<p class="print-name">姓名：${escHtml(name)}</p>` : "") +
           `<table><thead><tr>${["日","一","二","三","四","五","六"].map((w, i) => `<th${(i === 0 || i === 6) ? ' class="is-red"' : ""}>${w}</th>`).join("")}</tr></thead>` +
           `<tbody><tr>${cells}</tr></tbody></table>` +
@@ -1624,7 +1620,7 @@
         const y = calYear, m = calMonth;
         return "<!DOCTYPE html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">" +
           "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
-          `<title>${y}年 ${m + 1}月 一日一捨</title><style>` +
+          `<title>${rocYearMonth(y, m)} 一日一捨</title><style>` +
           "@page { size: A4; margin: 12mm; }" +
           "body { color: #222; font-family: \"Noto Sans TC\", sans-serif; margin: 0; }" +
           "h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: 0.05em; }" +
