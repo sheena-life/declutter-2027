@@ -587,6 +587,76 @@
         justify-content: space-between;
       }
     }
+
+    /* 21版精緻化 */
+    h1 { letter-spacing: 0.06em; }
+    .day-num { font-family: Georgia, "Noto Serif TC", "Songti TC", serif; }
+    .day-num.is-red { color: #b23a2e; }
+    .cal-weekday.is-red { color: #b23a2e; font-weight: 700; }
+    .toolbar { flex-wrap: nowrap; }
+    .element-btn { min-width: 30px; padding: 2px 6px; }
+    .element-motto { font-size: 0.78rem; color: var(--accent); font-weight: 700; letter-spacing: 0.14em; white-space: nowrap; }
+    .sheet {
+      background-image:
+        radial-gradient(rgba(120,105,80,0.055) 1px, transparent 1.4px),
+        repeating-linear-gradient(0deg, rgba(120,105,80,0.025) 0 1px, transparent 1px 5px);
+      background-size: 7px 7px, 100% 5px;
+      box-shadow: 0 6px 18px rgba(36,48,40,0.07), inset 0 -14px 14px -12px rgba(90,75,55,0.35);
+    }
+    .sheet::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+      background: linear-gradient(-45deg, transparent 4px, rgba(90,75,55,0.14) 0) 0 0/10px 10px repeat-x,
+                  linear-gradient(45deg, transparent 4px, rgba(90,75,55,0.14) 0) 5px 0/10px 10px repeat-x;
+      pointer-events: none;
+    }
+    .lunar-label { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 1.15em; }
+    .lunar-label.is-worship { color: #b23a2e; font-weight: 700; }
+    .lunar-label .incense-icon { width: 18px; height: 18px; flex: none; }
+    .lunar-label .solar-term { color: var(--accent); font-weight: 700; }
+    .lunar-label.is-worship .solar-term { color: #b23a2e; }
+    .cal-cell { position: relative; }
+    .cal-cell.is-today { box-shadow: none; }
+    .cal-cell.is-today::after {
+      content: ""; position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+      width: 30px; height: 30px; border: 2px solid var(--accent); border-radius: 50%;
+      pointer-events: none;
+    }
+    .cal-cell .cal-stamp {
+      display: inline-block; margin-top: 1px; padding: 0 5px;
+      border: 1px dashed var(--accent); border-radius: 999px;
+      font-size: 0.62rem; line-height: 1.5; transform: rotate(-3deg);
+    }
+    .cal-cell.is-selected .cal-stamp { border-color: #ffffff; }
+    .cal-cell.is-holiday .cal-stamp { border-color: #b23a2e; }
+    .milestone-overlay {
+      position: fixed; inset: 0; z-index: 50; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(36,48,40,0.45);
+    }
+    .milestone-overlay.hidden { display: none; }
+    .milestone-card {
+      width: 100%; max-width: 320px; text-align: center; cursor: pointer;
+      background: var(--card); color: var(--ink); border-radius: 18px;
+      border: 1px solid var(--line); padding: 22px 18px 18px;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.25);
+      background-image: radial-gradient(rgba(120,105,80,0.055) 1px, transparent 1.4px);
+      background-size: 7px 7px;
+      animation: stampIn 0.45s ease;
+    }
+    .milestone-stamp {
+      width: 118px; height: 118px; margin: 0 auto 10px; border-radius: 50%;
+      border: 3px dashed var(--accent); outline: 1.5px solid var(--accent); outline-offset: -9px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--accent); transform: rotate(-4deg);
+    }
+    .milestone-stamp strong { font-size: 1.7rem; line-height: 1.1; font-family: Georgia, "Noto Serif TC", serif; }
+    .milestone-stamp span { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; }
+    .milestone-title { font-size: 1.08rem; font-weight: 800; margin: 0 0 4px; }
+    .milestone-text { font-size: 0.9rem; color: var(--muted); margin: 0 0 14px; }
+    .milestone-close {
+      font: inherit; font-weight: 700; color: #ffffff; background: var(--accent);
+      border: none; border-radius: 999px; padding: 7px 22px; cursor: pointer;
+    }
   </style>
 </head>
 <body data-element="mu">
@@ -598,6 +668,7 @@
 
     <div class="toolbar">
               <span class="pill" id="progressBadge">預習已完成 0 / 23 天</span>
+      <span class="element-motto" id="elementMotto" aria-label="五行小字">生長</span>
       <div class="element-group" role="group" aria-label="五行版面切換">
         <button type="button" class="element-btn" data-element="jin">金</button>
         <button type="button" class="element-btn active" data-element="mu">木</button>
@@ -715,6 +786,15 @@
                 <span id="counterLabel">2027 正式開始前，先暖身練習</span>
       </div>
     </article>
+  </div>
+
+  <div class="milestone-overlay hidden" id="milestoneOverlay" role="dialog" aria-modal="true" aria-labelledby="milestoneTitle">
+    <div class="milestone-card" id="milestoneCard">
+      <div class="milestone-stamp"><strong id="milestoneDays">50</strong><span>天完成</span></div>
+      <p class="milestone-title" id="milestoneTitle">完成 50 天</p>
+      <p class="milestone-text" id="milestoneText">一步一步，日子越來越輕盈。</p>
+      <button type="button" class="milestone-close" id="milestoneCloseBtn">收下這份肯定</button>
+    </div>
   </div>
 
   <script>
@@ -837,6 +917,8 @@
       const taskDesc = document.getElementById("taskDesc");
       const counterLabel = document.getElementById("counterLabel");
       const elementButtons = Array.from(document.querySelectorAll(".element-btn"));
+      const elementMotto = document.getElementById("elementMotto");
+      const ELEMENT_MOTTOS = { jin: "收斂", mu: "生長", shui: "流動", huo: "溫暖", tu: "安定" };
       const historyLockBar = document.getElementById("historyLockBar");
       const unlockHistoryBtn = document.getElementById("unlockHistoryBtn");
       const exportBtn = document.getElementById("exportBtn");
@@ -886,6 +968,7 @@
         elementButtons.forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.element === target);
         });
+        if (elementMotto) elementMotto.textContent = ELEMENT_MOTTOS[target] || "";
         try {
           localStorage.setItem(ELEMENT_KEY, target);
         } catch (e) {}
@@ -988,15 +1071,36 @@
       const LUNAR_DAYS = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
         "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
         "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
-      function lunarText(key) {
+      function lunarInfo(key) {
         let cur = null;
         for (const item of LUNAR_STARTS) {
           if (item[0] <= key) cur = item; else break;
         }
-        if (!cur) return "";
+        if (!cur) return { text: "", day: 0 };
         const diff = Math.round((new Date(key + "T12:00:00") - new Date(cur[0] + "T12:00:00")) / 86400000);
-        return `農曆${cur[2] ? "閏" : ""}${LUNAR_MONTHS[cur[1]]}${LUNAR_DAYS[diff + 1]}`;
+        return {
+          text: `農曆${cur[2] ? "閏" : ""}${LUNAR_MONTHS[cur[1]]}${LUNAR_DAYS[diff + 1]}`,
+          day: diff + 1
+        };
       }
+      function lunarText(key) { return lunarInfo(key).text; }
+      // 節氣（台灣時間交節日期）：2026冬至 + 2027年24節氣，經查證
+      const SOLAR_TERMS = {
+        "2026-12-22": "冬至",
+        "2027-01-05": "小寒", "2027-01-20": "大寒",
+        "2027-02-04": "立春", "2027-02-19": "雨水",
+        "2027-03-06": "驚蟄", "2027-03-21": "春分",
+        "2027-04-05": "清明", "2027-04-20": "穀雨",
+        "2027-05-06": "立夏", "2027-05-21": "小滿",
+        "2027-06-06": "芒種", "2027-06-21": "夏至",
+        "2027-07-07": "小暑", "2027-07-23": "大暑",
+        "2027-08-08": "立秋", "2027-08-23": "處暑",
+        "2027-09-08": "白露", "2027-09-23": "秋分",
+        "2027-10-08": "寒露", "2027-10-23": "霜降",
+        "2027-11-07": "立冬", "2027-11-22": "小雪",
+        "2027-12-07": "大雪", "2027-12-22": "冬至"
+      };
+      const INCENSE_SVG = `<svg class="incense-icon" viewBox="0 0 100 100" fill="none" stroke="#b23a2e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-label="初一十五拜拜"><path d="M38 44V24M50 46V18M62 44V24"/><circle cx="38" cy="20" r="4" fill="#f6d9d4"/><circle cx="50" cy="14" r="4" fill="#f6d9d4"/><circle cx="62" cy="20" r="4" fill="#f6d9d4"/><path d="M24 48h52c0 15-11 26-26 26S24 63 24 48z" fill="#f6d9d4"/><path d="M36 82h28M42 74v8M58 74v8"/><circle cx="43" cy="59" r="2.6" fill="#b23a2e" stroke="none"/><circle cx="57" cy="59" r="2.6" fill="#b23a2e" stroke="none"/><path d="M46 64c2 2 6 2 8 0"/></svg>`;
       const HOLIDAYS = {
         "2026-12-25": "行憲紀念日",
         "2027-01-01": "元旦",
@@ -1019,6 +1123,62 @@
         [7, "輕盈啟程"], [30, "習慣養成"], [100, "百日留白"],
         [200, "自在生活"], [300, "輕盈日常"], [365, "圓滿完成"]
       ];
+      const CELEBRATE_KEY = "declutter_2027_celebrated_v1";
+      const CELEBRATE_DAYS = [50, 100, 150, 200, 250, 300, 365];
+      const milestoneOverlay = document.getElementById("milestoneOverlay");
+      const milestoneDays = document.getElementById("milestoneDays");
+      const milestoneTitle = document.getElementById("milestoneTitle");
+      const milestoneText = document.getElementById("milestoneText");
+      const milestoneCloseBtn = document.getElementById("milestoneCloseBtn");
+      function celebratedSet() {
+        try { return new Set(JSON.parse(localStorage.getItem(CELEBRATE_KEY) || "[]")); }
+        catch (e) { return new Set(); }
+      }
+      function markCelebrated(id) {
+        const set = celebratedSet(); set.add(id);
+        try { localStorage.setItem(CELEBRATE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+      function showMilestoneCard(days, title, text) {
+        milestoneDays.textContent = String(days);
+        milestoneTitle.textContent = title;
+        milestoneText.textContent = text;
+        milestoneOverlay.classList.remove("hidden");
+      }
+      function hideMilestoneCard() { milestoneOverlay.classList.add("hidden"); }
+      milestoneOverlay.addEventListener("click", hideMilestoneCard);
+      milestoneCloseBtn.addEventListener("click", hideMilestoneCard);
+      function maybeCelebrate(d, key) {
+        const total = doneCount();
+        const seen = celebratedSet();
+        for (const n of CELEBRATE_DAYS) {
+          if (total === n && !seen.has("days-" + n)) {
+            markCelebrated("days-" + n);
+            showMilestoneCard(n, `完成 ${n} 天`,
+              n === 365 ? "走完一整年，謝謝自己每天的一小步，輕盈結業。"
+                        : "一步一步，日子越來越輕盈，給自己一個肯定。");
+            return;
+          }
+        }
+        const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        if (d.getDate() === lastDay) {
+          const monthId = "month-" + key.slice(0, 7);
+          if (!seen.has(monthId)) {
+            let monthDone = 0, monthTotal = 0;
+            dates.forEach((x) => {
+              if (x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth()) {
+                monthTotal += 1;
+                const e = doneMap[fmtKey(x)];
+                if (e && e.completed) monthDone += 1;
+              }
+            });
+            if (monthDone >= 20 || (monthTotal > 0 && monthDone / monthTotal >= 2 / 3)) {
+              markCelebrated(monthId);
+              showMilestoneCard(monthDone, `這個月完成了 ${monthDone} 天`,
+                "一個月的小小累積，家和心都清爽了一點。");
+            }
+          }
+        }
+      }
       const CHEERS = ["做得好，今天又輕盈了一點。", "放手一件，心就空出一點位置。",
         "小小一步，也是往前。", "完成！給自己一個微笑。", "輕盈過日子，你正在做到。"];
 
@@ -1111,9 +1271,9 @@
         prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
         nextMonthBtn.disabled = calYear === 2027 && calMonth === 11;
         calGrid.innerHTML = "";
-        ["日", "一", "二", "三", "四", "五", "六"].forEach((w) => {
+        ["日", "一", "二", "三", "四", "五", "六"].forEach((w, wi) => {
           const el = document.createElement("span");
-          el.className = "cal-weekday";
+          el.className = "cal-weekday" + (wi === 0 || wi === 6 ? " is-red" : "");
           el.textContent = w;
           calGrid.appendChild(el);
         });
@@ -1142,8 +1302,9 @@
             if (holiday) btn.classList.add("is-holiday");
             const dow = d.getDay();
             if (dow === 0 || dow === 6) btn.classList.add("is-weekend");
-            const mark = isDone ? "✓ " + entry.word : (holiday ? holiday : "&nbsp;");
-            btn.innerHTML = `${day}<span class="cal-mark">${mark}</span>`;
+            btn.innerHTML = isDone
+              ? `${day}<span class="cal-mark cal-stamp">${entry.word}</span>`
+              : `${day}<span class="cal-mark">${holiday ? holiday : "&nbsp;"}</span>`;
             if (holiday) btn.title = holiday;
             btn.addEventListener("click", () => render(idx));
           }
@@ -1191,8 +1352,17 @@
         const holidayName = HOLIDAYS[key];
         holidayLabel.textContent = holidayName ? `放假日 · ${holidayName}` : "";
         holidayLabel.classList.toggle("hidden", !holidayName);
-        weekdayLabel.classList.toggle("is-red", d.getDay() === 0 || d.getDay() === 6 || Boolean(holidayName));
-        lunarLabel.textContent = lunarText(key);
+        const isRedDay = d.getDay() === 0 || d.getDay() === 6 || Boolean(holidayName);
+        weekdayLabel.classList.toggle("is-red", isRedDay);
+        dayNumLabel.classList.toggle("is-red", isRedDay);
+        const lunar = lunarInfo(key);
+        const solarTerm = SOLAR_TERMS[key] || "";
+        const isWorshipDay = lunar.day === 1 || lunar.day === 15;
+        lunarLabel.classList.toggle("is-worship", isWorshipDay);
+        lunarLabel.innerHTML =
+          (isWorshipDay ? INCENSE_SVG : "") +
+          `<span>${lunar.text}</span>` +
+          (solarTerm ? `<span class="solar-term">· ${solarTerm}</span>` : "");
 
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === totalDays - 1;
@@ -1271,6 +1441,7 @@
           showCheer(milestone
             ? `恭喜完成 ${count} 天，解鎖「${milestone[1]}」！`
             : CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+          maybeCelebrate(d, key);
         } else {
           cheerMsg.classList.add("hidden");
         }
@@ -1280,6 +1451,7 @@
         if (!window.confirm("確定要清除你的打卡紀錄嗎？清除後無法復原。")) return;
         doneMap = {};
         unlockedPastKey = "";
+        try { localStorage.removeItem(CELEBRATE_KEY); } catch (e) {}
         saveDoneMap();
         render(currentIndex);
         showCheer("紀錄已清除，從今天重新開始。");
