@@ -560,7 +560,7 @@
     <header>
       <h1>2027 一日一捨日曆</h1>
       <span class="subtitle">每天一件小事，輕盈過日子</span>
-      <p class="warmup-note">不管哪天加入，今天就是你的 Day 1，陪你輕盈走完 389 天。</p>
+      <p class="warmup-note">2026/12/9–12/31 先預習，2027/1/1 正式開始，陪你輕盈走完一整年。</p>
     </header>
 
     <div class="toolbar">
@@ -630,7 +630,8 @@
       <div class="help-panel hidden" id="helpPanel">
         <h2>怎麼玩？</h2>
         <ol>
-          <li>你第一次打開網站的這天，就是你的 Day 1。每天看今天的小任務，花幾分鐘完成它。</li>
+          <li>2026 年 12 月是預習期，先暖身練習；2027/1/1 正式開始 Day 1，一整年 365 天。</li>
+          <li>每天打開，看今天的小任務，花幾分鐘完成它。中途加入沒關係，從今天開始跟上就好，過去不用補。</li>
           <li>做完後勾選「今日已完成一捨」，就會蓋上完成印章。</li>
           <li>忘記打卡沒關係，可以切回過去的日子補上；未來的日子不能先打卡喔。</li>
         </ol>
@@ -640,9 +641,9 @@
           <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去。</li>
           <li>打卡紀錄存在你這台手機的瀏覽器裡，換手機前記得先按「匯出備份」，到新手機再「匯入還原」。</li>
           <li>建議把網站加入手機主畫面，每天點開就像用 App 一樣方便。</li>
-          <li>想從頭開始的話，可以按下面的「重新開始」，今天會變成新的 Day 1（舊紀錄會清除）。</li>
+          <li>想清除自己的打卡紀錄重新來過，可以按下面的「清除紀錄」。</li>
         </ul>
-        <p><button type="button" id="resetBtn">重新開始（清除紀錄）</button></p>
+        <p><button type="button" id="resetBtn">清除我的打卡紀錄</button></p>
         <ul class="hidden">
         </ul>
       </div>
@@ -697,27 +698,11 @@
       const ELEMENT_KEY = "declutter_2027_element_v1";
       const VALID_ELEMENTS = ["jin", "mu", "shui", "huo", "tu"];
 
+      const startDate = new Date(2026, 11, 9);
       const totalDays = 389;
-      const START_KEY = "declutter_2027_start_v1";
-      let startDate = null;
-      let dates = [];
-
-      function parseKey(key) {
-        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
-        return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
-      }
-
-      function keyOf(d) {
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${d.getFullYear()}-${m}-${day}`;
-      }
-
-      function buildDates() {
-        dates = [];
-        for (let i = 0; i < totalDays; i++) {
-          dates.push(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i));
-        }
+      const dates = [];
+      for (let i = 0; i < totalDays; i++) {
+        dates.push(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i));
       }
 
       function normalizeEntry(val) {
@@ -747,21 +732,10 @@
         doneMap = {};
       }
 
-      // 每個人加入那天是 Day 1；舊使用者以最早的完成日推算，沒有紀錄就從今天開始。
-      (function initStartDate() {
-        const today = new Date();
-        const todayKey = keyOf(today);
-        let saved = null;
-        try { saved = parseKey(localStorage.getItem(START_KEY)); } catch (e) {}
-        if (saved && keyOf(saved) <= todayKey) {
-          startDate = saved;
-        } else {
-          const pastKeys = Object.keys(doneMap).filter((k) => k <= todayKey).sort();
-          startDate = pastKeys.length ? parseKey(pastKeys[0])
-            : new Date(today.getFullYear(), today.getMonth(), today.getDate());
-          try { localStorage.setItem(START_KEY, keyOf(startDate)); } catch (e) {}
-        }
-        // 自動清掉未來日期的提前打卡
+      // 自動清掉未來日期的提前打卡
+      (function cleanFuture() {
+        const t = new Date();
+        const todayKey = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
         let cleaned = false;
         Object.keys(doneMap).forEach((k) => {
           if (k > todayKey) { delete doneMap[k]; cleaned = true; }
@@ -769,7 +743,6 @@
         if (cleaned) {
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap)); } catch (e) {}
         }
-        buildDates();
       })();
 
       const dateSelect = document.getElementById("dateSelect");
@@ -929,16 +902,12 @@
         }
       }
 
-      function buildDateSelect() {
-        dateSelect.innerHTML = "";
-        dates.forEach((d, idx) => {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
-          dateSelect.appendChild(opt);
-        });
-      }
-      buildDateSelect();
+      dates.forEach((d, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[d.getDay()]}）`;
+        dateSelect.appendChild(opt);
+      });
 
       function findTodayIndex() {
         const todayKey = fmtKey(new Date());
@@ -948,15 +917,26 @@
 
       let currentIndex = findTodayIndex();
 
+      const PREVIEW_DAYS = 23; // 2026/12/9-12/31 預習期
+      const FORMAL_DAYS = 365; // 2027/1/1-12/31 正式365天，其後2028/1/1結業日
       const MILESTONES = [
         [7, "輕盈啟程"], [30, "習慣養成"], [100, "百日留白"],
-        [200, "自在生活"], [365, "一年輕盈"], [389, "圓滿完成"]
+        [200, "自在生活"], [300, "輕盈日常"], [365, "圓滿完成"]
       ];
       const CHEERS = ["做得好，今天又輕盈了一點。", "放手一件，心就空出一點位置。",
         "小小一步，也是往前。", "完成！給自己一個微笑。", "輕盈過日子，你正在做到。"];
 
       function doneCount() {
         return Object.values(doneMap).filter((v) => v && v.completed).length;
+      }
+
+      function phaseCount(fromIdx, toIdx) {
+        let n = 0;
+        for (let i = fromIdx; i <= toIdx && i < dates.length; i++) {
+          const entry = doneMap[fmtKey(dates[i])];
+          if (entry && entry.completed) n += 1;
+        }
+        return n;
       }
 
       function currentStreak() {
@@ -974,9 +954,16 @@
       }
 
       function updateProgressBadge() {
-        const count = doneCount();
-        progressBadge.textContent = `已完成 ${count} / ${totalDays} 天`;
-        progressFill.style.width = `${Math.round(count / totalDays * 100)}%`;
+        const previewDone = phaseCount(0, PREVIEW_DAYS - 1);
+        const count = phaseCount(PREVIEW_DAYS, PREVIEW_DAYS + FORMAL_DAYS - 1);
+        const todayIdx = findTodayIndex();
+        if (todayIdx < PREVIEW_DAYS) {
+          progressBadge.textContent = `預習已完成 ${previewDone} / ${PREVIEW_DAYS} 天`;
+          progressFill.style.width = `${Math.round(previewDone / PREVIEW_DAYS * 100)}%`;
+        } else {
+          progressBadge.textContent = `已完成 ${count} / ${FORMAL_DAYS} 天`;
+          progressFill.style.width = `${Math.round(count / FORMAL_DAYS * 100)}%`;
+        }
         streakLabel.textContent = String(currentStreak());
         const reached = MILESTONES.filter(([n]) => count >= n).pop();
         const next = MILESTONES.find(([n]) => count < n);
@@ -1025,9 +1012,8 @@
 
       function renderCalendar() {
         calTitle.textContent = `${calYear}年 ${calMonth + 1}月`;
-        const endDate = dates[totalDays - 1];
-        prevMonthBtn.disabled = calYear === startDate.getFullYear() && calMonth === startDate.getMonth();
-        nextMonthBtn.disabled = calYear === endDate.getFullYear() && calMonth === endDate.getMonth();
+        prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
+        nextMonthBtn.disabled = calYear === 2028 && calMonth === 0;
         calGrid.innerHTML = "";
         ["日", "一", "二", "三", "四", "五", "六"].forEach((w) => {
           const el = document.createElement("span");
@@ -1078,9 +1064,19 @@
         weekdayLabel.textContent = WEEKDAYS[d.getDay()];
         taskTitle.textContent = task[0];
         taskDesc.textContent = task[1];
-        dayTag.textContent = currentIndex < 7 ? "暖身練習" : "一日一捨";
-        dayIndexLabel.textContent = `Day ${currentIndex + 1} / ${totalDays}`;
-        counterLabel.textContent = `Item . ${String(currentIndex + 1).padStart(3, "0")} / ${totalDays}`;
+        if (currentIndex < PREVIEW_DAYS) {
+          dayTag.textContent = "預習期";
+          dayIndexLabel.textContent = `預習第 ${currentIndex + 1} 天`;
+          counterLabel.textContent = "2027 正式開始前，先暖身練習";
+        } else if (currentIndex < PREVIEW_DAYS + FORMAL_DAYS) {
+          dayTag.textContent = "2027 一日一捨";
+          dayIndexLabel.textContent = `Day ${currentIndex - PREVIEW_DAYS + 1} / ${FORMAL_DAYS}`;
+          counterLabel.textContent = `Item . ${String(currentIndex - PREVIEW_DAYS + 1).padStart(3, "0")} / ${FORMAL_DAYS}`;
+        } else {
+          dayTag.textContent = "結業日";
+          dayIndexLabel.textContent = "走完一整年";
+          counterLabel.textContent = "2028/1/1 · 輕盈結業";
+        }
 
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === totalDays - 1;
@@ -1152,7 +1148,7 @@
           doneStamp.classList.remove("stamp-animate");
           void doneStamp.offsetWidth;
           doneStamp.classList.add("stamp-animate");
-          const count = doneCount();
+          const count = phaseCount(PREVIEW_DAYS, PREVIEW_DAYS + FORMAL_DAYS - 1);
           const milestone = MILESTONES.find(([n]) => n === count);
           showCheer(milestone
             ? `恭喜完成 ${count} 天，解鎖「${milestone[1]}」！`
@@ -1163,26 +1159,18 @@
       });
 
       resetBtn.addEventListener("click", () => {
-        if (!window.confirm("確定要重新開始嗎？目前的打卡紀錄會清除，今天會變成新的 Day 1。")) return;
-        const today = new Date();
-        startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if (!window.confirm("確定要清除你的打卡紀錄嗎？清除後無法復原。")) return;
         doneMap = {};
         unlockedPastKey = "";
-        try {
-          localStorage.setItem(START_KEY, fmtKey(startDate));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap));
-        } catch (e) {}
-        buildDates();
-        buildDateSelect();
-        render(0);
-        showCheer("新的 Day 1，從今天開始輕盈過日子。");
+        saveDoneMap();
+        render(currentIndex);
+        showCheer("紀錄已清除，從今天重新開始。");
       });
 
       exportBtn.addEventListener("click", () => {
         const payload = {
           app: "2027 一日一捨日曆",
-          version: 5,
-          startDate: fmtKey(startDate),
+          version: 4,
           exportedAt: new Date().toISOString(),
           element: document.body.getAttribute("data-element") || "mu",
           doneMap: doneMap
@@ -1228,20 +1216,8 @@
               }
             });
 
-            const importTodayKey = fmtKey(new Date());
-            Object.keys(cleanedMap).forEach((k) => {
-              if (k > importTodayKey) delete cleanedMap[k];
-            });
             doneMap = cleanedMap;
             unlockedPastKey = "";
-            const importedStart = parseKey(parsed.startDate);
-            if (importedStart && fmtKey(importedStart) <= importTodayKey) {
-              startDate = importedStart;
-              try { localStorage.setItem(START_KEY, fmtKey(startDate)); } catch (e) {}
-              buildDates();
-              buildDateSelect();
-              currentIndex = findTodayIndex();
-            }
             saveDoneMap();
 
             if (parsed.element && VALID_ELEMENTS.includes(parsed.element)) {
