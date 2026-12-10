@@ -509,6 +509,19 @@
     .cal-cell.is-selected .cal-mark { color: #ffffff; }
     .cal-cell.is-future { color: var(--muted); }
     .cal-cell.is-selected { color: #ffffff; }
+    .cal-cell.is-holiday { color: #b23a2e; }
+    .cal-cell.is-holiday .cal-mark { color: #b23a2e; }
+    .cal-cell.is-selected.is-holiday, .cal-cell.is-selected.is-holiday .cal-mark { color: #ffffff; }
+    .holiday-label {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #f7e3df;
+      color: #b23a2e;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
     .cal-cell:disabled { opacity: 0.35; background: transparent; }
 
     .cheer-msg {
@@ -564,7 +577,7 @@
     </header>
 
     <div class="toolbar">
-      <span class="pill" id="progressBadge">已完成 0 / 389 天</span>
+              <span class="pill" id="progressBadge">預習已完成 0 / 23 天</span>
       <div class="element-group" role="group" aria-label="五行版面切換">
         <button type="button" class="element-btn" data-element="jin">金</button>
         <button type="button" class="element-btn active" data-element="mu">木</button>
@@ -638,7 +651,7 @@
         <h2>小提醒</h2>
         <ul>
           <li>上面的金木水火土可以換網站顏色，選你喜歡的。</li>
-          <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去。</li>
+          <li>點「月曆總覽」可以看到整個月的完成狀況，點任一天就能跳過去；紅色字是放假日（依人事行政總處辦公日曆表，含補假）。</li>
           <li>打卡紀錄存在你這台手機的瀏覽器裡，換手機前記得先按「匯出備份」，到新手機再「匯入還原」。</li>
           <li>建議把網站加入手機主畫面，每天點開就像用 App 一樣方便。</li>
           <li>想清除自己的打卡紀錄重新來過，可以按下面的「清除紀錄」。</li>
@@ -656,7 +669,7 @@
     <article class="sheet" id="calendarSheet">
       <div class="sheet-top">
         <span id="dayTag">日常練習</span>
-        <span id="dayIndexLabel">Day 1 / 389</span>
+                <span id="dayIndexLabel">預習第 1 天</span>
       </div>
       <div class="holes" aria-hidden="true">
         <span class="hole"></span>
@@ -667,13 +680,14 @@
         <div class="ym" id="ymLabel">2026年 12月</div>
         <div class="day-num" id="dayNumLabel">9</div>
         <div class="weekday" id="weekdayLabel">星期三</div>
+        <div><span class="holiday-label hidden" id="holidayLabel"></span></div>
         <div class="task-title" id="taskTitle">丟掉錢包裡過期的發票與收據</div>
         <div class="task-desc" id="taskDesc">把累積在皮夾與口袋的紙張整理出來，讓每天拿取卡片更俐落。</div>
         <div class="round-stamp-box" id="doneStamp" aria-label="已完成圓章"></div>
       </div>
       <div class="sheet-foot">
         <span>2027 一日一捨</span>
-        <span id="counterLabel">Item . 001 / 389</span>
+                <span id="counterLabel">2027 正式開始前，先暖身練習</span>
       </div>
     </article>
   </div>
@@ -699,7 +713,7 @@
       const VALID_ELEMENTS = ["jin", "mu", "shui", "huo", "tu"];
 
       const startDate = new Date(2026, 11, 9);
-      const totalDays = 389;
+      const totalDays = 388;
       const dates = [];
       for (let i = 0; i < totalDays; i++) {
         dates.push(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i));
@@ -783,6 +797,7 @@
       const prevMonthBtn = document.getElementById("prevMonthBtn");
       const nextMonthBtn = document.getElementById("nextMonthBtn");
       const resetBtn = document.getElementById("resetBtn");
+      const holidayLabel = document.getElementById("holidayLabel");
 
       let msgTimer = null;
       let unlockedPastKey = "";
@@ -917,8 +932,24 @@
 
       let currentIndex = findTodayIndex();
 
+      const HOLIDAYS = {
+        "2026-12-25": "行憲紀念日",
+        "2027-01-01": "元旦",
+        "2027-02-04": "春節假期", "2027-02-05": "除夕", "2027-02-06": "春節初一",
+        "2027-02-07": "春節初二", "2027-02-08": "春節初三",
+        "2027-02-09": "春節補假", "2027-02-10": "春節補假",
+        "2027-02-28": "和平紀念日", "2027-03-01": "和平紀念日補假",
+        "2027-04-04": "兒童節", "2027-04-05": "清明節", "2027-04-06": "兒童節補假",
+        "2027-04-30": "勞動節補假", "2027-05-01": "勞動節",
+        "2027-06-09": "端午節",
+        "2027-09-15": "中秋節", "2027-09-28": "教師節",
+        "2027-10-10": "國慶日", "2027-10-11": "國慶日補假",
+        "2027-10-25": "臺灣光復節",
+        "2027-12-24": "行憲紀念日補假", "2027-12-25": "行憲紀念日",
+        "2027-12-31": "元旦補假"
+      };
       const PREVIEW_DAYS = 23; // 2026/12/9-12/31 預習期
-      const FORMAL_DAYS = 365; // 2027/1/1-12/31 正式365天，其後2028/1/1結業日
+      const FORMAL_DAYS = 365; // 2027/1/1-12/31 正式365天，12/31結業
       const MILESTONES = [
         [7, "輕盈啟程"], [30, "習慣養成"], [100, "百日留白"],
         [200, "自在生活"], [300, "輕盈日常"], [365, "圓滿完成"]
@@ -1042,7 +1073,11 @@
             if (key === todayKey) btn.classList.add("is-today");
             if (idx === currentIndex) btn.classList.add("is-selected");
             if (key > todayKey) btn.classList.add("is-future");
-            btn.innerHTML = `${day}<span class="cal-mark">${isDone ? "✓ " + entry.word : "&nbsp;"}</span>`;
+            const holiday = HOLIDAYS[key];
+            if (holiday) btn.classList.add("is-holiday");
+            const mark = isDone ? "✓ " + entry.word : (holiday ? holiday : "&nbsp;");
+            btn.innerHTML = `${day}<span class="cal-mark">${mark}</span>`;
+            if (holiday) btn.title = holiday;
             btn.addEventListener("click", () => render(idx));
           }
           calGrid.appendChild(btn);
@@ -1068,15 +1103,18 @@
           dayTag.textContent = "預習期";
           dayIndexLabel.textContent = `預習第 ${currentIndex + 1} 天`;
           counterLabel.textContent = "2027 正式開始前，先暖身練習";
-        } else if (currentIndex < PREVIEW_DAYS + FORMAL_DAYS) {
+        } else if (currentIndex < PREVIEW_DAYS + FORMAL_DAYS - 1) {
           dayTag.textContent = "2027 一日一捨";
           dayIndexLabel.textContent = `Day ${currentIndex - PREVIEW_DAYS + 1} / ${FORMAL_DAYS}`;
           counterLabel.textContent = `Item . ${String(currentIndex - PREVIEW_DAYS + 1).padStart(3, "0")} / ${FORMAL_DAYS}`;
         } else {
-          dayTag.textContent = "結業日";
-          dayIndexLabel.textContent = "走完一整年";
-          counterLabel.textContent = "2028/1/1 · 輕盈結業";
+          dayTag.textContent = "結業式";
+          dayIndexLabel.textContent = `Day ${FORMAL_DAYS} / ${FORMAL_DAYS}`;
+          counterLabel.textContent = "2027/12/31 · 輕盈結業";
         }
+        const holidayName = HOLIDAYS[key];
+        holidayLabel.textContent = holidayName ? `放假日 · ${holidayName}` : "";
+        holidayLabel.classList.toggle("hidden", !holidayName);
 
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === totalDays - 1;
