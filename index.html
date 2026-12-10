@@ -336,7 +336,7 @@
     }
 
     .sheet-body {
-      padding: 10px 14px 14px;
+      padding: 6px 14px 12px;
       text-align: center;
     }
 
@@ -378,16 +378,16 @@
     .round-stamp-box {
       display: none;
       position: absolute;
-      right: 14px;
-      bottom: 12px;
+      right: 8px;
+      top: 6px;
       line-height: 0;
       pointer-events: none;
       opacity: 0.94;
     }
 
     .round-stamp-box svg {
-      width: 84px;
-      height: 84px;
+      width: 118px;
+      height: 78px;
       overflow: visible;
     }
 
@@ -520,6 +520,7 @@
     .cal-cell.is-weekend { color: #b23a2e; }
     .cal-cell.is-selected.is-weekend { color: #ffffff; }
     .weekday.is-red { color: #b23a2e; }
+    .panel-btn[aria-expanded="true"] { background: var(--accent); color: #ffffff; }
     .task-icon { display: flex; justify-content: center; margin: 6px 0 2px; color: var(--accent); }
     .task-icon svg { width: 64px; height: 64px; }
     .lunar-label { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
@@ -565,8 +566,8 @@
       h1 { font-size: 1.4rem; }
       .day-num { font-size: 3.3rem; }
       .task-title { font-size: 1.32rem; margin: 16px 0 6px; }
-      .sheet-body { padding: 16px 18px 20px; }
-      .round-stamp-box svg { width: 96px; height: 96px; }
+      .sheet-body { padding: 10px 18px 16px; }
+      .round-stamp-box svg { width: 132px; height: 88px; }
     }
 
     @media (max-width: 560px) {
@@ -644,8 +645,8 @@
       </div>
 
       <div class="panel-row">
-        <button type="button" class="panel-btn" id="calendarToggleBtn" aria-expanded="false">月曆總覽</button>
-        <button type="button" class="panel-btn" id="helpToggleBtn" aria-expanded="false">使用說明</button>
+        <button type="button" class="panel-btn" id="calendarToggleBtn" aria-expanded="false">月曆總覽 ▾</button>
+        <button type="button" class="panel-btn" id="helpToggleBtn" aria-expanded="false">使用說明 ▾</button>
       </div>
 
       <div class="calendar-panel hidden" id="calendarPanel">
@@ -909,33 +910,23 @@
         return { completed: true, style: style, word: word, tilt: tilt };
       }
 
-      function buildRoundStampSVG(entry) {
-        const style = entry.style || "single";
+      function buildRoundStampSVG(entry, dateKey) {
         const word = entry.word || "已捨";
         const tilt = typeof entry.tilt === "number" ? entry.tilt : -4;
-        const rot = `rotate(${tilt} 58 58)`;
-
-        let rings = "";
-        if (style === "double") {
-          rings = `
-            <circle cx="58" cy="58" r="50" fill="none" stroke="var(--accent)" stroke-width="3" transform="${rot}" />
-            <circle cx="58" cy="58" r="43" fill="none" stroke="var(--accent)" stroke-width="1.5" transform="${rot}" />
-          `;
-        } else if (style === "dashed") {
-          rings = `
-            <circle cx="58" cy="58" r="50" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="7 5" transform="${rot}" />
-            <circle cx="58" cy="58" r="42" fill="none" stroke="var(--accent)" stroke-width="1.5" transform="${rot}" />
-          `;
-        } else {
-          rings = `
-            <circle cx="58" cy="58" r="50" fill="none" stroke="var(--accent)" stroke-width="3.5" transform="${rot}" />
-          `;
-        }
-
+        const dateText = dateKey ? dateKey.replaceAll("-", ".") : "";
         return `
-          <svg width="116" height="116" viewBox="0 0 116 116" xmlns="http://www.w3.org/2000/svg">
-            ${rings}
-            <text x="58" y="67" text-anchor="middle" fill="var(--accent)" font-size="26" font-weight="800" letter-spacing="4" transform="${rot}">${word}</text>
+          <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" opacity="0.88">
+            <g transform="rotate(${tilt} 75 50)" fill="none" stroke="var(--accent)" stroke-linecap="round">
+              <circle cx="46" cy="50" r="38" stroke-width="2.6" stroke-dasharray="6 4" />
+              <circle cx="46" cy="50" r="31" stroke-width="1.3" />
+              <path d="M86 34c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
+              <path d="M86 50c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
+              <path d="M86 66c8-6 14 6 22 0s14 6 22 0" stroke-width="2.4" />
+            </g>
+            <g transform="rotate(${tilt} 75 50)" fill="var(--accent)" text-anchor="middle">
+              <text x="46" y="50" font-size="19" font-weight="800" letter-spacing="3">${word}</text>
+              <text x="46" y="68" font-size="9.5" font-weight="600" letter-spacing="0.5">${dateText}</text>
+            </g>
           </svg>
         `;
       }
@@ -1070,7 +1061,7 @@
           doneStamp.innerHTML = "";
           return;
         }
-        doneStamp.innerHTML = buildRoundStampSVG(entry);
+        doneStamp.innerHTML = buildRoundStampSVG(entry, fmtKey(dates[currentIndex]));
         doneStamp.style.display = "inline-block";
       }
 
@@ -1196,12 +1187,14 @@
       calendarToggleBtn.addEventListener("click", () => {
         const open = calendarPanel.classList.toggle("hidden") === false;
         calendarToggleBtn.setAttribute("aria-expanded", String(open));
+        calendarToggleBtn.textContent = open ? "收起月曆 ▴" : "月曆總覽 ▾";
         if (open) renderCalendar();
       });
 
       helpToggleBtn.addEventListener("click", () => {
         const open = helpPanel.classList.toggle("hidden") === false;
         helpToggleBtn.setAttribute("aria-expanded", String(open));
+        helpToggleBtn.textContent = open ? "收起說明 ▴" : "使用說明 ▾";
       });
 
       prevMonthBtn.addEventListener("click", () => {
