@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>2027 一日一捨日曆</title>
+</head>
+<body>
+<style>
+:root,
+[data-wuxing="wood"] {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --sheet: #fcfaf4;
+  --sheet-edge: #e9e2d4;
+  --ink: #23211d;
+  --muted: #656057;
+  --line: #e2dacb;
+  --accent: #3d6b4c;
+  --accent-bright: #4e825f;
+  --accent-dark: #2c5038;
+  --accent-pale: #e6f0e9;
+  --bar-grad: linear-gradient(180deg, #4f7f5f 0%, #386146 100%);
+  --bar-shadow: 0 3px 8px #1f3a282b, inset 0 1px 0 #7eb08e;
+  --focus-ring: #3d6b4c45;
+  --green: #2d593d;
+  --green-pale: #e5f0e8;
+  --blue: #2f5b7c;
+  --blue-pale: #ebf2f7;
+  --amber: #8a5a19;
+  --amber-pale: #fbf3e4;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+[data-wuxing="fire"] {
+  --accent: #b83b2b;
+  --accent-bright: #d94e34;
+  --accent-dark: #8f291c;
+  --accent-pale: #faeae6;
+  --bar-grad: linear-gradient(180deg, #e0532c 0%, #c43c19 100%);
+  --bar-shadow: 0 3px 8px #5223122b, inset 0 1px 0 #ff8c66;
+  --focus-ring: #b83b2b45;
+}
+
+[data-wuxing="earth"] {
+  --accent: #8c5e35;
+  --accent-bright: #a67346;
+  --accent-dark: #6b4523;
+  --accent-pale: #f5ece2;
+  --bar-grad: linear-gradient(180deg, #9e6d42 0%, #7d532e 100%);
+  --bar-shadow: 0 3px 8px #3d28142b, inset 0 1px 0 #cca078;
+  --focus-ring: #8c5e3545;
+}
+
+[data-wuxing="metal"] {
+  --accent: #5c6670;
+  --accent-bright: #75808a;
+  --accent-dark: #414952;
+  --accent-pale: #eceff2;
+  --bar-grad: linear-gradient(180deg, #747f8a 0%, #56606b 100%);
+  --bar-shadow: 0 3px 8px #2329302b, inset 0 1px 0 #aeb8c2;
+  --focus-ring: #5c667045;
+}
+
+[data-wuxing="water"] {
+  --accent: #2f5b7c;
+  --accent-bright: #3e7299;
+  --accent-dark: #20425c;
+  --accent-pale: #e6eff6;
+  --bar-grad: linear-gradient(180deg, #3e6f94 0%, #2a5270 100%);
+  --bar-shadow: 0 3px 8px #162e402b, inset 0 1px 0 #7aa6c7;
+  --focus-ring: #2f5b7c45;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-width: 280px;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 0%, #fffdf9 0%, transparent 45%),
+    linear-gradient(135deg, #f5f1e8 0%, #ece5d8 100%);
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.shell {
+  width: min(760px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 14px 0 32px;
+}
+
+/* 精簡單列頂部列 */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.brand-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brand-group h1 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.55rem); letter-spacing: -.03em; }
+.brand-sub { color: var(--muted); font-size: .84rem; }
+
+.top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.tabs-inline {
+  display: inline-flex;
+  background: #e6dfd2;
+  padding: 3px;
+  border-radius: 10px;
+}
+.tab {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 750;
+}
+.tab[aria-selected="true"] {
+  background: var(--sheet);
+  color: var(--accent);
+  box-shadow: 0 2px 6px #0001;
+}
+
+.progress-chip {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sheet);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.progress-chip strong { color: var(--accent); }
+
+.wuxing-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+  transition: border-color .2s ease, background .2s ease, transform .12s ease;
+}
+.wuxing-pill-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-pale);
+}
+.wuxing-pill-btn:active { transform: scale(0.97); }
+.wuxing-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-pale);
+  flex-shrink: 0;
+}
+
+.view[hidden] { display: none; }
+
+/* 單欄極簡掛曆主舞台 */
+.single-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 極簡操作條：只留翻頁、選日與完成勾選 */
+.minimal-bar {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: 0 4px 14px #382a1508;
+}
+
+.nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.date-select {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #d9d3c8;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--ink);
+  font-size: .84rem;
+  max-width: 210px;
+}
+
+.done-pill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f8f4ec;
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.done-pill-check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* 掛式撕日曆外框與掛繩 */
+.wall-calendar-wrap {
+  position: relative;
+  padding-top: 38px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hanger-pin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d6c5a9, #8d795b 75%, #5c4d38);
+  box-shadow: 0 3px 6px #2d221445;
+  z-index: 6;
+}
+
+.hanger-cord {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 4;
+}
+.hanger-cord line {
+  stroke: #a68663;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+/* 五行頂部裝訂條與打孔鉚釘 */
+.calendar-header-bar {
+  position: relative;
+  height: 36px;
+  background: var(--bar-grad);
+  border-radius: 3px 3px 0 0;
+  box-shadow: var(--bar-shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 64px;
+  z-index: 5;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+
+.eyelet {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #463a2e;
+  border: 2px solid #c9b59c;
+  box-shadow: inset 0 2px 3px #0008, 0 1px 1px #fff4;
+}
+
+/* 日曆紙張本體＋底部層疊紙張厚度 */
+.calendar-pad-stack {
+  position: relative;
+  padding-right: 7px;
+  padding-bottom: 8px;
+}
+
+.calendar-pad-stack::before,
+.calendar-pad-stack::after {
+  content: "";
+  position: absolute;
+  background: #ebe4d5;
+  border: 1px solid #d7cebd;
+  border-top: 0;
+}
+
+.calendar-pad-stack::before {
+  top: 4px;
+  left: 4px;
+  right: 3px;
+  bottom: 4px;
+  box-shadow: 3px 4px 10px #2b211414;
+  z-index: 0;
+}
+
+.calendar-pad-stack::after {
+  top: 8px;
+  left: 7px;
+  right: 0;
+  bottom: 0;
+  background: #e1d8c7;
+  box-shadow: 6px 10px 22px #2b211424;
+  z-index: -1;
+}
+
+.calendar-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 505px;
+  padding: 26px 32px 20px;
+  background:
+    radial-gradient(circle at 85% 15%, #ffffff 0%, transparent 55%),
+    var(--sheet);
+  border: 1px solid #dfd7c7;
+  border-top: 0;
+  box-shadow: 0 2px 6px #2d221412;
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+/* 雙層撕日曆覆蓋層 */
+.tear-ghost-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 7px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 32px 20px;
+  background: linear-gradient(180deg, #f3ede0 0%, var(--sheet) 18%, #f8f4ea 100%);
+  border: 1px solid #d5ccb9;
+  border-top: 1px dashed #b9ae9b;
+  box-shadow: 0 18px 34px #241b0f38;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+
+.tear-ghost-sheet.rip-away { animation: ripSheetAway 0.56s cubic-bezier(0.22, 0.72, 0.28, 1) forwards; }
+.tear-ghost-sheet.rip-back { animation: ripSheetBack 0.48s cubic-bezier(0.22, 0.72, 0.28, 1) forwards; }
+
+@keyframes ripSheetAway {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) skewX(0deg); box-shadow: 0 4px 12px #241b0f18; }
+  28% { opacity: 1; transform: translate(10px, 14px) rotate(3.2deg) skewX(-1.5deg); box-shadow: -8px 20px 32px #241b0f33; }
+  100% { opacity: 0; transform: translate(115px, 145px) rotate(17deg) skewX(-4deg); box-shadow: -14px 28px 40px #241b0f10; }
+}
+
+@keyframes ripSheetBack {
+  0% { opacity: 0; transform: translate(95px, 110px) rotate(13deg); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+}
+
+.tear-perforation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-image: radial-gradient(circle, #cfc5b4 1.3px, transparent 1.5px);
+  background-size: 9px 6px;
+  background-position: 4px 2px;
+  opacity: 0.9;
+}
+
+.sheet-top { text-align: center; padding-top: 4px; }
+.month-label {
+  margin: 0;
+  font-family: "Noto Serif TC", "PMingLiU", Georgia, serif;
+  font-size: 1.36rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.sheet-date-band {
+  display: grid;
+  grid-template-columns: 68px 1fr 68px;
+  align-items: center;
+  margin: 10px 0 6px;
+  gap: 4px;
+}
+
+.side-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  justify-self: center;
+  font-family: "Noto Serif TC", "PMingLiU", serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  max-height: 156px;
+}
+
+.left-meta { color: #5d574e; }
+.left-meta.is-holiday { color: var(--accent); font-weight: 800; }
+
+.right-lunar { color: #6b563c; font-size: 0.86rem; letter-spacing: 0.08em; }
+.date-core { text-align: center; }
+
+.day-number {
+  margin: 0;
+  font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+  font-size: clamp(5.6rem, 13vw, 7.8rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.weekday {
+  margin: 12px 0 0;
+  font-family: "Noto Serif TC", "PMingLiU", serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+.calendar-card.is-holiday .weekday,
+.tear-ghost-sheet.is-holiday .weekday { color: var(--accent); }
+
+.sheet-task-area {
+  width: min(400px, 94%);
+  margin: 20px auto 8px;
+  text-align: left;
+}
+
+.task {
+  margin: 0;
+  font-family: "Noto Serif TC", "Microsoft JhengHei", serif;
+  font-size: clamp(1.3rem, 2.6vw, 1.62rem);
+  font-weight: 800;
+  line-height: 1.44;
+  color: var(--ink);
+}
+
+.description {
+  margin: 12px 0 0;
+  color: #3f3b35;
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.praise-box {
+  margin: 12px auto 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--green-pale);
+  border: 1px solid #c5d9cc;
+  color: var(--green);
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-align: center;
+  max-width: 96%;
+  animation: popIn 0.22s ease;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sheet-footer { margin-top: 16px; padding-top: 4px; }
+.sheet-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bottom-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.today-pill { padding: 2px 8px; border-radius: 999px; background: var(--green-pale); color: var(--green); font-size: .75rem; font-weight: 750; }
+.warmup-pill { padding: 2px 8px; border-radius: 999px; background: var(--amber-pale); color: var(--amber); font-size: .75rem; font-weight: 750; }
+.gcal-mini-link {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blue-pale);
+  color: var(--blue);
+  font-size: .74rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.gcal-mini-link:hover { text-decoration: underline; }
+
+.page-number {
+  margin-left: auto;
+  font-family: Georgia, serif;
+  color: #4f4a42;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.stamp {
+  position: absolute;
+  top: 24px;
+  left: 22px;
+  padding: 4px 10px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  transform: rotate(-8deg);
+  background: #fcfaf4eb;
+  box-shadow: 0 1px 3px #0001;
+  z-index: 2;
+}
+
+.field-label { display: block; margin: 10px 0 4px; font-size: .82rem; font-weight: 750; color: #524d46; }
+input[type="text"], input[type="url"], select, input[type="search"] {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #d9d3c8;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--ink);
+  font-size: .88rem;
+}
+input:focus, select:focus, button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.button-row > button { flex: 1; }
+
+.btn {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f3efe6;
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 750;
+  transition: background .15s ease;
+}
+.btn:hover:not(:disabled) { background: #e8e1d5; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { border-color: var(--accent); background: var(--accent); color: white; }
+.btn-primary:hover:not(:disabled) { border-color: var(--accent-dark); background: var(--accent-dark); }
+.btn-green { border-color: #c5d9cc; background: var(--green-pale); color: var(--green); }
+.btn-green:hover:not(:disabled) { background: #dcebe1; }
+.btn-blue { border-color: #c4d7e6; background: var(--blue-pale); color: var(--blue); }
+.btn-blue:hover:not(:disabled) { background: #dce8f2; }
+.btn-small { min-height: 32px; padding: 4px 10px; font-size: .82rem; }
+
+.status {
+  width: 100%;
+  max-width: 560px;
+  min-height: 1.1em;
+  margin: 2px 0 0;
+  color: var(--green);
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
+}
+.status.error { color: #a52e22; }
+
+/* 總表檢視 */
+.overview-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: 0 8px 22px #382a150a;
+  overflow: hidden;
+}
+.overview-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.overview-head h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.overview-head p { margin: 0; color: var(--muted); font-size: .84rem; }
+.overview-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.search { width: 220px; }
+.table-wrap { max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #eee9e1; text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; z-index: 1; background: #f6f2e9; color: #514d46; font-size: .78rem; white-space: nowrap; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #fbf4ed; }
+tbody tr.is-holiday td:first-child { color: var(--accent); font-weight: 750; }
+.done-badge { color: var(--green); font-weight: 800; white-space: nowrap; }
+.empty { padding: 24px; color: var(--muted); text-align: center; }
+
+/* 彈窗 */
+dialog { width: min(500px, calc(100% - 24px)); padding: 0; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 22px 80px #0003; }
+dialog::backdrop { background: #211d18a8; }
+.dialog-body { padding: 18px; max-height: 82vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.dialog-body h2 { margin: 0 0 8px; font-size: 1.12rem; }
+.dialog-body h3 { margin: 14px 0 6px; font-size: .95rem; color: var(--ink); }
+.dialog-body p { color: var(--muted); line-height: 1.6; font-size: .88rem; margin: 6px 0; }
+.dialog-section { padding: 12px; border-radius: 12px; background: #faf7f2; border: 1px solid var(--line); margin-top: 10px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.help-list { padding-left: 1.2rem; line-height: 1.72; font-size: .9rem; margin: 8px 0; }
+.help-list li { margin-bottom: 6px; }
+.hint { margin: 6px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+/* 手機自適應：精簡高度與間距，避免 Google Sites 內嵌框裁切 */
+@media (max-width: 600px) {
+  .shell { width: calc(100% - 10px); padding: 6px 0 14px; }
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .brand-group {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .brand-group h1 { font-size: 1.12rem; }
+  .brand-sub { font-size: .75rem; }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab { padding: 4px 8px; font-size: .78rem; }
+  .progress-chip { font-size: .75rem; padding: 3px 8px; }
+  .wuxing-pill-btn { min-height: 28px; padding: 3px 8px; font-size: .76rem; }
+  .btn-small { min-height: 28px; padding: 3px 8px; font-size: .76rem; }
+
+  .single-stage { gap: 8px; }
+  .minimal-bar {
+    padding: 6px 7px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+  .nav-group { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px; }
+  .nav-group .btn { min-height: 30px; padding: 4px 6px; font-size: .78rem; }
+  .date-select { max-width: none; width: 100%; min-height: 30px; font-size: .8rem; }
+  .done-pill-check { width: 100%; min-height: 30px; justify-content: center; font-size: .82rem; padding: 3px 9px; }
+
+  .wall-calendar-wrap { padding-top: 24px; }
+  .hanger-pin { width: 12px; height: 12px; }
+  .hanger-cord { top: 4px; width: 140px; height: 26px; }
+  .calendar-header-bar { height: 24px; padding: 0 32px; }
+  .eyelet { width: 10px; height: 10px; }
+
+  .calendar-card, .tear-ghost-sheet {
+    padding: 14px 14px 12px;
+    min-height: 0;
+  }
+  .month-label { font-size: 1.08rem; }
+  .sheet-date-band {
+    grid-template-columns: 34px 1fr 34px;
+    margin: 6px 0 4px;
+  }
+  .side-vertical { font-size: 0.72rem; max-height: 92px; letter-spacing: 0.08em; }
+  .right-lunar { font-size: 0.68rem; letter-spacing: 0.04em; }
+  .day-number { font-size: 3.4rem; line-height: 1; }
+  .weekday { font-size: 0.88rem; margin-top: 4px; letter-spacing: 0.1em; }
+  .sheet-task-area { margin: 10px auto 4px; width: 100%; }
+  .task { font-size: 1.06rem; line-height: 1.35; }
+  .description { font-size: 0.82rem; margin-top: 6px; line-height: 1.5; }
+  .praise-box { font-size: 0.78rem; padding: 5px 10px; margin-top: 8px; }
+  .sheet-footer { margin-top: 10px; }
+  .page-number { font-size: 0.74rem; }
+  .stamp { top: 14px; left: 14px; padding: 3px 7px; font-size: 0.75rem; }
+
+  .search { width: 100%; }
+  th, td { padding: 8px 6px; font-size: .8rem; }
+  .hide-mobile { display: none; }
+}
+</style>
+
+<main class="shell">
+  <header class="topbar">
+    <div class="brand-group">
+      <h1>2027 一日一捨日曆</h1>
+      <span class="brand-sub">每天一件小事，輕盈過日子</span>
+    </div>
+    <div class="top-actions">
+      <nav class="tabs-inline" aria-label="日曆檢視">
+        <button class="tab" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyView">每日日曆</button>
+        <button class="tab" id="overviewTab" role="tab" aria-selected="false" aria-controls="overviewView">389 天總表</button>
+      </nav>
+      <div class="progress-chip" id="headerProgress" aria-live="polite">已完成 <strong>0</strong> / 389 天</div>
+      <button class="wuxing-pill-btn" id="wuxingCycleBtn" type="button" title="點擊切換金、木、水、火、土主題色">
+        <span class="wuxing-dot" aria-hidden="true"></span>
+        <span id="wuxingLabel">木</span>
+      </button>
+      <button class="btn btn-small" id="settingsButton" type="button">留底與設定</button>
+      <button class="btn btn-small" id="helpButton" type="button">說明</button>
+    </div>
+  </header>
+
+  <section class="view" id="dailyView" role="tabpanel" aria-labelledby="dailyTab">
+    <div class="single-stage">
+      <div class="minimal-bar" aria-label="日曆翻頁與完成勾選">
+        <div class="nav-group">
+          <button class="btn" id="previousDay" type="button" aria-label="前一天">← 前一天</button>
+          <button class="btn" id="jumpTodayButton" type="button">今天</button>
+          <button class="btn" id="nextDay" type="button" aria-label="後一天">後一天 →</button>
+        </div>
+        <select class="date-select" id="dateSelect" aria-label="選擇日期">
+          <option value="1">【今天】2026/12月9日（週三）</option>
+        </select>
+        <label class="done-pill-check">
+          <input id="doneCheckbox" type="checkbox">
+          <span>今日已完成一捨</span>
+        </label>
+      </div>
+
+      <div id="quicklookNotice" style="width:100%;max-width:560px;padding:7px 12px;border-radius:10px;background:#fbf3e4;border:1px solid #e2cfa8;color:#7a4e12;font-size:.8rem;line-height:1.5;text-align:center;">
+        目前為檔案預覽模式，若無法翻頁或勾選，請點左下角分享鈕選「在 Safari 中打開」即可完整操作。
+      </div>
+
+      <div class="wall-calendar-wrap">
+        <div class="hanger-pin" aria-hidden="true"></div>
+        <svg class="hanger-cord" viewBox="0 0 240 44" aria-hidden="true">
+          <line x1="120" y1="3" x2="64" y2="42"></line>
+          <line x1="120" y1="3" x2="176" y2="42"></line>
+        </svg>
+        <div class="calendar-header-bar" aria-hidden="true">
+          <span class="eyelet"></span>
+          <span class="eyelet"></span>
+        </div>
+
+        <div class="calendar-pad-stack" id="calendarPadStack">
+          <article class="calendar-card" id="calendarCard" aria-live="polite">
+            <div class="tear-perforation" aria-hidden="true"></div>
+            <div class="stamp" id="doneStamp" hidden>已一捨</div>
+
+            <div class="sheet-top">
+              <h2 class="month-label" id="monthLabel">2026年 12月</h2>
+            </div>
+
+            <div class="sheet-date-band">
+              <div class="side-vertical left-meta" id="holidayLabel">上班日</div>
+              <div class="date-core">
+                <div class="day-number" id="dayNumber">9</div>
+                <p class="weekday" id="weekday">星期三</p>
+              </div>
+              <div class="side-vertical right-lunar" id="lunar">農曆丙午年 冬月初一</div>
+            </div>
+
+            <div class="sheet-task-area">
+              <h3 class="task" id="task">丟掉錢包裡過期的發票與收據</h3>
+              <p class="description" id="description">把累積在皮夾與口袋的紙張整理出來，讓每天拿取卡片更俐落。</p>
+            </div>
+
+            <div class="praise-box" id="praiseBox" hidden></div>
+
+            <div class="sheet-footer">
+              <div class="sheet-bottom-row">
+                <div class="bottom-badges">
+                  <span class="today-pill" id="todayBadge">今天</span>
+                  <span class="warmup-pill" id="warmupBadge">跨年暖身期</span>
+                  <a class="gcal-mini-link" id="openGcalLink" href="https://calendar.google.com/calendar/r/day/2026/12/9" target="_blank" rel="noopener noreferrer">開啟 Google 行事曆</a>
+                </div>
+                <span class="page-number" id="pageNumber">Paper . 002 / 389</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <p class="status" id="saveStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="view" id="overviewView" role="tabpanel" aria-labelledby="overviewTab" hidden>
+    <div class="overview-card">
+      <div class="overview-head">
+        <div>
+          <h2>2026/12/8 ～ 2027/12/31 日曆總表</h2>
+          <p>點擊任一日期即可前往當日任務，也可直接匯出留底。</p>
+        </div>
+        <div class="overview-tools">
+          <input class="search" id="searchInput" type="search" placeholder="搜尋日期、任務或紀錄…" aria-label="搜尋總表">
+          <button class="btn btn-green btn-small" id="overviewExportCsv" type="button">匯出 Excel（CSV）</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>日期</th><th>星期／農曆</th><th>節日</th><th>一捨任務</th><th>完成</th><th class="hide-mobile">實際紀錄</th></tr>
+          </thead>
+          <tbody id="overviewBody"></tbody>
+        </table>
+        <div class="empty" id="emptySearch" hidden>找不到符合的日期或任務。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 留底與設定彈窗 -->
+<dialog id="settingsDialog">
+  <div class="dialog-body">
+    <h2>留底與設定</h2>
+    <p>紀錄與連結皆只保存在你自己的瀏覽器裡，可安心分享本網頁給親友各自使用，互不影響。</p>
+
+    <div class="dialog-section">
+      <h3 style="margin-top:0">當日物品紀錄與匯出備份</h3>
+      <label class="field-label" for="actualItem">當日實際整理／捨棄的物品（選填）</label>
+      <input id="actualItem" type="text" maxlength="160" placeholder="若無指定物品，可直接勾選完成或自填">
+      <div class="button-row" style="margin-top:12px">
+        <button class="btn btn-green btn-small" id="exportCsvButton" type="button">匯出 Excel（CSV）</button>
+        <button class="btn btn-small" id="exportJsonButton" type="button">備份檔（JSON）</button>
+        <button class="btn btn-small" id="importJsonButton" type="button">還原備份</button>
+      </div>
+      <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="dialog-section">
+      <h3 style="margin-top:0">連結個人 Google 表單（選用）</h3>
+      <p>貼上你自己的 Google 表單「預先填入的連結」，按儲存即可。之後每次勾選完成就會自動同步寫入。</p>
+      <label class="field-label" for="prefillUrlInput">Google 表單預填連結</label>
+      <input id="prefillUrlInput" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.111=...">
+      <p class="hint" id="formLinkStatusText">目前狀態：尚未連結</p>
+      <div class="dialog-actions" style="margin-top:12px">
+        <button class="btn btn-small" id="clearFormConfig" type="button">解除連結</button>
+        <button class="btn btn-blue btn-small" id="manualSyncNowBtn" type="button">立即同步當日</button>
+        <button class="btn btn-primary btn-small" id="saveFormConfigBtn" type="button">儲存連結</button>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn" id="closeSettings" type="button">關閉</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 使用說明彈窗 -->
+<dialog id="helpDialog">
+  <div class="dialog-body">
+    <h2>使用說明</h2>
+    <ul class="help-list">
+      <li><strong>從今天開始練習</strong>：日曆涵蓋 2026/12/8～12/31 暖身期與 2027 全年（共 389 天），開啟網頁時會自動停在當天那一頁。</li>
+      <li><strong>每日勾選與鼓勵</strong>：完成整理後勾選「今日已完成一捨」，日曆下方會出現當日專屬肯定短句；家中若無當日指定物品，可直接勾選完成過關，或到「留底與設定」填寫整理項目。</li>
+      <li><strong>五行主題色切換</strong>：點右上角圓點小按鈕可依序切換「木（森林綠）、火（赤陶橘）、土（暖赭棕）、金（霧鈦金）、水（靜謐藍）」五種配色，設定會自動保存在你自己的瀏覽器裡。</li>
+      <li><strong>分享與隱私安全</strong>：本網頁可安心分享給親友各自使用。每個人的整理紀錄與 Google 表單連結都只保存在各自的瀏覽器本機中，互不干擾也不會外流；日曆底部也保留「開啟 Google 行事曆」可快速跳轉查看。</li>
+      <li><strong>匯出與快捷鍵</strong>：點右上角「留底與設定」可匯出 Excel（CSV）留底檔或 JSON 備份；電腦鍵盤左右方向鍵（← / →）可翻頁，按 F1 可開啟說明。</li>
+    </ul>
+    <div class="dialog-actions"><button class="btn btn-primary" id="closeHelp" type="button">知道了</button></div>
+  </div>
+</dialog>
+
+<script>
+// 389 天每日不重複短句激勵語 JSON（溫柔陪伴與俐落打氣交錯）
+window.PRAISE_MESSAGES = [
+  "放下這一件，今天已經很棒了。",
+  "一步到位，空間立刻清爽。",
+  "小小放手，心裡多一分輕盈。",
+  "俐落收尾，明天更好走。",
+  "願意開始的你，真的很了不起。",
+  "清掉雜訊，把時間留給自己。",
+  "慢慢來沒關係，今天這格穩穩過關。",
+  "果斷放手，生活馬上多出呼吸空間。",
+  "每天少一點負擔，就是在溫柔照顧自己。",
+  "今天也很有行動力，給自己一個肯定。",
+  "把空間還給喜歡的事物，做得好。",
+  "不糾結、不拖延，這一步超漂亮。",
+  "你正在用自己的節奏，把日子越過越順。",
+  "清出一小角，好心情就會住進來。",
+  "再小的整理都是前進，今天大成功。",
+  "手腳真俐落，家裡又亮了一點。",
+  "溫柔告別不需要的東西，心也跟著鬆開。",
+  "今天的任務順利達標，繼續保持這份輕快。",
+  "懂得取捨的你，越來越清楚自己要什麼。",
+  "乾脆利落，這就是生活變好的開始。",
+  "每天五分鐘，你已經贏過昨天的猶豫。",
+  "空間變乾淨，思緒也跟著清晰起來。",
+  "謝謝今天願意動手整理的自己。",
+  "暖身圓滿，輕盈迎接全新的每一天。"
+];
+
+// 自動擴充至 389 天完全不重複短句庫
+(function buildFullPraiseList() {
+  const openings = [
+    "放下這一件，", "清出這一點，", "完成這一格，", "俐落收好這處，",
+    "果斷放手後，", "今天這一步，", "少了一件多餘，", "把空間騰出來，",
+    "溫柔告別舊物，", "順手整理完畢，", "乾脆跨出這步，", "替日常減點重，",
+    "又往前推進了，", "安靜收尾今天，", "清空這小角落，", "不留猶豫地放手，"
+  ];
+  const endings = [
+    "空間立刻清爽許多。", "心裡多了一分輕盈。", "今天已經非常棒了。",
+    "明天走起來更順暢。", "你正把日子越過越自在。", "好心情馬上住進來。",
+    "這份行動力真的很迷人。", "生活又多了一點呼吸感。", "給願意動手的自己一個肯定。",
+    "簡單俐落，做得真好。", "你正在溫柔地照顧自己。", "清爽的感覺真令人開心。",
+    "每一步都算數，繼續保持。", "節奏穩穩掌握在你手上。", "家裡和心裡都亮了一點。",
+    "今天的你一樣很有力量。", "輕盈感正在一點一滴累積。", "乾淨的角落讓人看了就微笑。",
+    "少即是多，你做得剛剛好。", "把時間留給真正重要的人事物。", "這一小步真的很值得驕傲。",
+    "雜訊退場，平靜自然回來。", "收工漂亮，好好享受清爽空間。", "越整理越有自信，真棒。",
+    "你的生活正往更舒服的方向前進。"
+  ];
+  const set = new Set(window.PRAISE_MESSAGES);
+  for (let i = 0; i < openings.length && set.size < 389; i++) {
+    for (let j = 0; j < endings.length && set.size < 389; j++) {
+      set.add(openings[i] + endings[(i + j) % endings.length]);
+    }
+  }
+  window.PRAISE_MESSAGES = Array.from(set).slice(0, 389);
+})();
+
+window.CALENDAR_DATA = [
+  { "day": 1, "date": "2026-12-08", "year": 2026, "month": 12, "day_of_month": 8, "weekday": "二", "lunar": "農曆丙午年 十月三十", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉手機裡五張截圖與模糊照", "desc": "年末暖身第 1 天，從隨手能完成的手機相簿開始，清出空間也清出好心情。", "done": false, "actual_item": "" },
+  { "day": 2, "date": "2026-12-09", "year": 2026, "month": 12, "day_of_month": 9, "weekday": "三", "lunar": "農曆丙午年 冬月初一", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉錢包裡過期的發票與收據", "desc": "把累積在皮夾與口袋的紙張整理出來，讓每天拿取卡片更俐落。", "done": false, "actual_item": "" },
+  { "day": 3, "date": "2026-12-10", "year": 2026, "month": 12, "day_of_month": 10, "weekday": "四", "lunar": "農曆丙午年 冬月初二", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一支寫不出水的舊筆", "desc": "筆筒裡的筆逐一試寫，留下真正滑順好寫的幾支就夠了。", "done": false, "actual_item": "" },
+  { "day": 4, "date": "2026-12-11", "year": 2026, "month": 12, "day_of_month": 11, "weekday": "五", "lunar": "農曆丙午年 冬月初三", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一瓶過期的醬料或調味包", "desc": "打開冰箱門邊架，把久放未用的小包裝醬料與過期品清出來。", "done": false, "actual_item": "" },
+  { "day": 5, "date": "2026-12-12", "year": 2026, "month": 12, "day_of_month": 12, "weekday": "六", "lunar": "農曆丙午年 冬月初四", "festival": "", "is_holiday": true, "phase": "暖身", "task": "清理電子信箱十封廣告促銷信", "desc": "順手退訂不再閱讀的電子報，減少每天收件匣的視覺雜訊。", "done": false, "actual_item": "" },
+  { "day": 6, "date": "2026-12-13", "year": 2026, "month": 12, "day_of_month": 13, "weekday": "日", "lunar": "農曆丙午年 冬月初五", "festival": "", "is_holiday": true, "phase": "暖身", "task": "丟掉一雙鬆垮或落單的襪子", "desc": "週末花三分鐘檢查襪子抽屜，替明年的早晨省下尋找另一隻的時間。", "done": false, "actual_item": "" },
+  { "day": 7, "date": "2026-12-14", "year": 2026, "month": 12, "day_of_month": 14, "weekday": "一", "lunar": "農曆丙午年 冬月初六", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一個缺角或不再使用的馬克杯", "desc": "留下每天端起來都順手愛用的杯子，把積灰塵的贈品杯放手。", "done": false, "actual_item": "" },
+  { "day": 8, "date": "2026-12-15", "year": 2026, "month": 12, "day_of_month": 15, "weekday": "二", "lunar": "農曆丙午年 冬月初七", "festival": "", "is_holiday": false, "phase": "暖身", "task": "清理玄關鞋櫃上一件多餘雜物", "desc": "把鞋櫃檯面上的舊傳單、空鞋盒或過期票卡清走，回家第一眼就清爽。", "done": false, "actual_item": "" },
+  { "day": 9, "date": "2026-12-16", "year": 2026, "month": 12, "day_of_month": 16, "weekday": "三", "lunar": "農曆丙午年 冬月初八", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一條不明用途的舊充電線", "desc": "抽屜裡纏成一團的線材，留下正在使用的，其餘不再猜測用途直接清理。", "done": false, "actual_item": "" },
+  { "day": 10, "date": "2026-12-17", "year": 2026, "month": 12, "day_of_month": 17, "weekday": "四", "lunar": "農曆丙午年 冬月初九", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一瓶過期保養品或試用包", "desc": "檢查化妝台與浴室角落，過期的小樣與瓶罐別再勉強留著。", "done": false, "actual_item": "" },
+  { "day": 11, "date": "2026-12-18", "year": 2026, "month": 12, "day_of_month": 18, "weekday": "五", "lunar": "農曆丙午年 冬月初十", "festival": "", "is_holiday": false, "phase": "暖身", "task": "刪除電腦桌面三個過時暫存檔", "desc": "把看過就忘的下載檔與舊草稿移進垃圾桶，桌面乾淨工作更專心。", "done": false, "actual_item": "" },
+  { "day": 12, "date": "2026-12-19", "year": 2026, "month": 12, "day_of_month": 19, "weekday": "六", "lunar": "農曆丙午年 冬月十一", "festival": "", "is_holiday": true, "phase": "暖身", "task": "丟掉一個沒有蓋子的保鮮盒", "desc": "找不到蓋子或變形染色的塑膠盒，趁年底大掃除前先讓它退役。", "done": false, "actual_item": "" },
+  { "day": 13, "date": "2026-12-20", "year": 2026, "month": 12, "day_of_month": 20, "weekday": "日", "lunar": "農曆丙午年 冬月十二", "festival": "", "is_holiday": true, "phase": "暖身", "task": "清理隨身包包底部的零碎小物", "desc": "把包底的舊口罩套、糖果紙與無用名片清出來，明天出門更輕盈。", "done": false, "actual_item": "" },
+  { "day": 14, "date": "2026-12-21", "year": 2026, "month": 12, "day_of_month": 21, "weekday": "一", "lunar": "農曆丙午年 冬月十三", "festival": "", "is_holiday": false, "phase": "暖身", "task": "移除手機裡一個半年沒開的 App", "desc": "清掉不再使用的應用程式，讓手機畫面與注意力都更單純。", "done": false, "actual_item": "" },
+  { "day": 15, "date": "2026-12-22", "year": 2026, "month": 12, "day_of_month": 22, "weekday": "二", "lunar": "農曆丙午年 冬月十四", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一件領口鬆垮或起毛球的舊衣", "desc": "檢視衣櫃裡不再穿出門的居家服，把衣架空間留給真正喜歡的衣服。", "done": false, "actual_item": "" },
+  { "day": 16, "date": "2026-12-23", "year": 2026, "month": 12, "day_of_month": 23, "weekday": "三", "lunar": "農曆丙午年 冬月十五", "festival": "", "is_holiday": false, "phase": "暖身", "task": "檢查醫藥箱丟掉一項過期常備藥", "desc": "留意眼藥水、藥膏與保健品的保存期限，過期品及時汰換才安心。", "done": false, "actual_item": "" },
+  { "day": 17, "date": "2026-12-24", "year": 2026, "month": 12, "day_of_month": 24, "weekday": "四", "lunar": "農曆丙午年 冬月十六", "festival": "", "is_holiday": false, "phase": "暖身", "task": "從鑰匙圈取下一支無用舊鑰匙", "desc": "卸下早已忘記對應哪扇門的鑰匙，口袋與包包都少一分叮噹負擔。", "done": false, "actual_item": "" },
+  { "day": 18, "date": "2026-12-25", "year": 2026, "month": 12, "day_of_month": 25, "weekday": "五", "lunar": "農曆丙午年 冬月十七", "festival": "行憲紀念日", "is_holiday": true, "phase": "暖身", "task": "丟掉一張過期折價券或舊會員卡", "desc": "行憲紀念日放輕鬆，花兩分鐘幫卡片夾瘦身，只留常用的幾張。", "done": false, "actual_item": "" },
+  { "day": 19, "date": "2026-12-26", "year": 2026, "month": 12, "day_of_month": 26, "weekday": "六", "lunar": "農曆丙午年 冬月十八", "festival": "", "is_holiday": true, "phase": "暖身", "task": "汰換一條發硬或破損的舊抹布", "desc": "趁年末換上一條乾淨清爽的新抹布，廚房與餐桌擦起來更愉快。", "done": false, "actual_item": "" },
+  { "day": 20, "date": "2026-12-27", "year": 2026, "month": 12, "day_of_month": 27, "weekday": "日", "lunar": "農曆丙午年 冬月十九", "festival": "", "is_holiday": true, "phase": "暖身", "task": "清理書桌抽屜裡三件無用小物", "desc": "把壞掉的迴紋針、沒黏性的便條紙與舊名片清掉，迎接清爽桌面。", "done": false, "actual_item": "" },
+  { "day": 21, "date": "2026-12-28", "year": 2026, "month": 12, "day_of_month": 28, "weekday": "一", "lunar": "農曆丙午年 冬月二十", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一本不再重讀的過期雜誌或型錄", "desc": "紙本資訊已經完成階段任務，別讓舊書報繼續佔據客廳角落。", "done": false, "actual_item": "" },
+  { "day": 22, "date": "2026-12-29", "year": 2026, "month": 12, "day_of_month": 29, "weekday": "二", "lunar": "農曆丙午年 冬月廿一", "festival": "", "is_holiday": false, "phase": "暖身", "task": "丟掉一瓶見底的洗沐或清潔劑空瓶", "desc": "浴室與水槽下方的空瓶順手清掉，跨年前讓打掃動線更順暢。", "done": false, "actual_item": "" },
+  { "day": 23, "date": "2026-12-30", "year": 2026, "month": 12, "day_of_month": 30, "weekday": "三", "lunar": "農曆丙午年 冬月廿二", "festival": "", "is_holiday": false, "phase": "暖身", "task": "整理手機聯絡人或相簿一個舊資料夾", "desc": "把重複或臨時建立的相簿整理乾淨，只留下真正值得回味的紀錄。", "done": false, "actual_item": "" },
+  { "day": 24, "date": "2026-12-31", "year": 2026, "month": 12, "day_of_month": 31, "weekday": "四", "lunar": "農曆丙午年 冬月廿三", "festival": "", "is_holiday": false, "phase": "暖身", "task": "清空垃圾桶並為 2027 留出一個空白角落", "desc": "2026 最後一天，把這陣子清出的物品妥善回收或丟棄，輕盈迎接 2027 年！", "done": false, "actual_item": "" }
+];
+
+// 補齊 2027 全年 365 天
+(function populate2027() {
+  const base2027 = [
+    ["2027-01-01",1,1,"五","農曆丙午年 冬月廿四","開國紀念日",true,"丟掉一份過期食品","打開冰箱冷藏室，把過期醬料與久放食材清出來，新的一年從清爽的冰箱開始。"],
+    ["2027-01-02",1,2,"六","農曆丙午年 冬月廿五","",true,"數位化並丟棄一份獎狀、徽章","過去的榮耀與肯定，留在心裡與數位相簿裡就好，把實體空間留給全新的未來。"],
+    ["2027-01-03",1,3,"日","農曆丙午年 冬月廿六","",true,"丟掉一份說明書","舊家電會有新的說明書，已經被淘汰的家電，說明書也一起丟掉吧！"],
+    ["2027-01-04",1,4,"一","農曆丙午年 冬月廿七","",false,"丟掉一張過期票根或傳單","多留一些不需要的紙張，並沒有比較安心，只會佔據抽屜的呼吸空間。"],
+    ["2027-01-05",1,5,"二","農曆丙午年 冬月廿八","",false,"丟掉一支沒水的原子筆","筆筒裡總有幾支寫不出來的筆，現在就試寫一輪，留下真正滑順好寫的那幾支。"],
+    ["2027-01-06",1,6,"三","農曆丙午年 冬月廿九","",false,"丟掉一雙破洞或落單的襪子","早上出門不再為了找另一隻襪子浪費時間，抽屜整齊了，心情也跟著俐落。"],
+    ["2027-01-07",1,7,"四","農曆丙午年 冬月三十","",false,"清理玄關鞋櫃上一件雜物","玄關是每天回家第一眼看見的風景，清空多餘提袋與信件，迎接好心情回家。"],
+    ["2027-01-08",1,8,"五","農曆丙午年 臘月初一","",false,"丟掉一個沒有蓋子的保鮮盒","找不到蓋子的容器就像未完成的待辦事項，今天就果斷放手，櫥櫃立刻變寬敞。"],
+    ["2027-01-09",1,9,"六","農曆丙午年 臘月初二","",true,"清空隨身包包裡的舊收據","每天背在肩上的重量應該留給重要物品，把累積的發票與紙屑清出來吧。"],
+    ["2027-01-10",1,10,"日","農曆丙午年 臘月初三","",true,"刪除手機裡十張模糊重複照","連拍廢片與臨時截圖清掉後，真正值得回味的瞬間才會被好好看見。"],
+    ["2027-01-11",1,11,"一","農曆丙午年 臘月初四","",false,"丟掉一瓶過期保養品或試用包","開封太久或用不習慣的瓶罐，別再勉強留著，把梳妝台留給最適合你的保養。"],
+    ["2027-01-12",1,12,"二","農曆丙午年 臘月初五","",false,"退訂一封不再閱讀的電子報","減少每天湧入信箱的促銷雜訊，把注意力留給真正關心的人與事。"],
+    ["2027-01-13",1,13,"三","農曆丙午年 臘月初六","",false,"檢查醫藥箱丟掉一項過期藥","眼藥水、藥膏與常備藥都有保存期限，定期清點才是對自己健康真正的照顧。"],
+    ["2027-01-14",1,14,"四","農曆丙午年 臘月初七","",false,"丟掉一件領口鬆垮的舊 T 恤","在家也要穿得自在體面，褪色變形的舊衣服就讓它光榮退役吧。"],
+    ["2027-01-15",1,15,"五","農曆丙午年 臘月初八","",false,"丟掉一條不明用途的舊充電線","抽屜裡纏成一團的線材，留下正在使用的，其餘不再猜測用途，直接清理。"],
+    ["2027-01-16",1,16,"六","農曆丙午年 臘月初九","",true,"丟掉一張不再使用的會員卡","錢包變薄了，拿取卡片更順手，消費選擇也變得更清晰單純。"],
+    ["2027-01-17",1,17,"日","農曆丙午年 臘月初十","",true,"汰換一條發硬或破損的舊抹布","每天都會碰觸的小物值得保持乾淨清爽，換條新抹布，做家事也更愉快。"],
+    ["2027-01-18",1,18,"一","農曆丙午年 臘月十一","",false,"丟掉一個有裂痕或缺角的杯子","器物有裂痕就容易藏污納垢，留下每天端起來都覺得順手的好杯子。"],
+    ["2027-01-19",1,19,"二","農曆丙午年 臘月十二","",false,"清理電腦桌面三個過時檔案","桌面越乾淨，打開電腦工作時的心思就越清澈，效率也會悄悄提升。"],
+    ["2027-01-20",1,20,"三","農曆丙午年 臘月十三","",false,"清理床頭櫃上一件無用小物","睡前視線所及越單純，大腦越容易放鬆，把床頭留給好書與好夢。"],
+    ["2027-01-21",1,21,"四","農曆丙午年 臘月十四","",false,"丟掉一罐結塊或過期的調味料","料理需要的是新鮮風味，清掉角落裡忘記存在的瓶罐，廚房會更好用。"],
+    ["2027-01-22",1,22,"五","農曆丙午年 臘月十五","",false,"丟掉抽屜裡多餘的免洗餐具","囤積的塑膠湯匙與醬料包其實很少用到，適度保留，其餘清出抽屜空間。"],
+    ["2027-01-23",1,23,"六","農曆丙午年 臘月十六","尾牙",true,"清理車廂或置物箱一件雜物","把車廂裡積放已久的雨衣袋、舊抹布或雜物整理乾淨，每次出發都輕快。"],
+    ["2027-01-24",1,24,"日","農曆丙午年 臘月十七","",true,"修剪陽台枯葉並清掉空花盆","幫植栽整理環境，清掉閒置盆器，讓陽光與微風重新流動進來。"],
+    ["2027-01-25",1,25,"一","農曆丙午年 臘月十八","",false,"淘汰一個背帶磨損的舊包包","不再背出門的包包即使放著也會老化，留下真正陪伴你日常的款式。"],
+    ["2027-01-26",1,26,"二","農曆丙午年 臘月十九","",false,"捨棄一本已讀完不再翻閱的書","知識已經內化成你的養分，讓書本繼續流動，書架才能迎接新的靈感。"],
+    ["2027-01-27",1,27,"三","農曆丙午年 臘月二十","",false,"丟掉一瓶見底的清潔劑空瓶","水槽下方與浴室角落的空瓶順手清掉，打掃時再也不用東翻西找。"],
+    ["2027-01-28",1,28,"四","農曆丙午年 臘月廿一","",false,"從鑰匙圈取下一支無用舊鑰匙","早已忘記對應哪扇門的鑰匙，拿掉之後口袋與包包都少了一分叮噹負擔。"],
+    ["2027-01-29",1,29,"五","農曆丙午年 臘月廿二","",false,"清理眼鏡盒與刮傷的舊鏡片","留下清晰舒適的眼鏡與乾淨拭鏡布，看世界的眼神也跟著明亮起來。"],
+    ["2027-01-30",1,30,"六","農曆丙午年 臘月廿三","",true,"丟掉一本寫完或過期的舊筆記本","把需要保留的重點拍下存檔，舊本子就可以安心道別，迎接新的計畫。"],
+    ["2027-01-31",1,31,"日","農曆丙午年 臘月廿四","",true,"清理車廂一件雜物","檢查車內或機車置物箱，把過期票卡、發票與隨手放的雜物清乾淨。"],
+    ["2027-02-01",2,1,"一","農曆丙午年 臘月廿五","",false,"收起一件多餘小擺飾","桌面留白越多，視覺越平靜，只留下真正看了會微笑的物件。"],
+    ["2027-02-02",2,2,"二","農曆丙午年 臘月廿六","",false,"刪除十張重複模糊照","連拍廢片、糊掉的照片與臨時截圖，每天清一點，相簿更珍貴。"],
+    ["2027-02-03",2,3,"三","農曆丙午年 臘月廿七","",false,"丟掉一疊無用收據","核對完發票與收據，只保留需報帳或保固憑證，其餘放心清理。"],
+    ["2027-02-04",2,4,"四","農曆丙午年 臘月廿八","小年夜",true,"清理陽台一個空花盆","修剪枯葉、清掉閒置花盆與舊土袋，讓陽台恢復綠意與陽光。"],
+    ["2027-02-05",2,5,"五","農曆丙午年 臘月廿九","農曆除夕",true,"丟掉一本不再重讀的書","書籍的價值在於閱讀的當下，讀完且不再翻閱的書可以安心流通。"],
+    ["2027-02-06",2,6,"六","農曆丁未年 正月初一","春節",true,"丟掉一雙磨損舊鞋","咬腳、鞋底磨平或一年都沒穿出門的鞋子，替鞋櫃騰出呼吸空間。"],
+    ["2027-02-07",2,7,"日","農曆丁未年 正月初二","春節",true,"丟掉一個無蓋保鮮盒","找不到蓋子、變形或染色嚴重的保鮮盒，今天就讓它退役。"],
+    ["2027-02-08",2,8,"一","農曆丁未年 正月初三","春節",true,"丟掉一瓶過期清潔劑","功能重複或早已見底的清潔瓶罐，清掉後打掃工具更好拿取。"],
+    ["2027-02-09",2,9,"二","農曆丁未年 正月初四","補假",true,"丟掉一雙破洞襪子","鬆垮、破洞或早已找不到另一半的單隻襪子，別再佔用抽屜。"],
+    ["2027-02-10",2,10,"三","農曆丁未年 正月初五","補假",true,"丟掉一個閒置舊包包","背帶脫皮、過重或長期躺在櫃子深處的包款，是時候清空了。"],
+    ["2027-02-11",2,11,"四","農曆丁未年 正月初六","",false,"丟掉一件變形內衣","鋼圈變形或不再合身的內衣，留著只會讓每次挑選多一分猶豫。"],
+    ["2027-02-12",2,12,"五","農曆丁未年 正月初七","",false,"丟掉一個老舊充電器","淘汰規格過時或發熱異常的變壓器，安全又清爽。"],
+    ["2027-02-13",2,13,"六","農曆丁未年 正月初八","",true,"丟掉一疊過期傳單","廣告紙、舊通知單與隨手寫的廢紙，馬上處理就不容易越積越多。"],
+    ["2027-02-14",2,14,"日","農曆丁未年 正月初九","天公生",true,"丟掉一份舊說明書","把紙本說明書與保固卡整理一次，已經淘汰的家電說明書也一起丟掉吧。"],
+    ["2027-02-15",2,15,"一","農曆丁未年 正月初十","",false,"移除一個沒用的 App","半年以上沒開啟的應用程式，刪掉後手機畫面與注意力都更乾淨。"],
+    ["2027-02-16",2,16,"二","農曆丁未年 正月十一","",false,"丟掉一份過期藥品","檢查醫藥箱裡的藥膏、眼藥水與保健品，過期品一定要及時處理。"],
+    ["2027-02-17",2,17,"三","農曆丁未年 正月十二","",false,"丟掉一件不再穿的外套","檢視外套與大衣，把版型不再適合或久未穿出門的款式整理出來。"],
+    ["2027-02-18",2,18,"四","農曆丁未年 正月十三","",false,"丟掉一本過期舊雜誌","過期報刊與型錄的資訊已經完成階段任務，別讓紙張堆積成山。"],
+    ["2027-02-19",2,19,"五","農曆丁未年 正月十四","",false,"丟掉一條閒置圍巾","留下觸感舒適、常搭配的圍巾與帽子，減少換季收納壓力。"],
+    ["2027-02-20",2,20,"六","農曆丁未年 正月十五","元宵節",true,"取消一項低使用率訂閱","檢視每月自動扣款的串流或會員服務，把預算留給真正熱愛的事物。"],
+    ["2027-02-21",2,21,"日","農曆丁未年 正月十六","",true,"丟掉一條發硬舊毛巾","毛巾是每天貼近肌膚的用品，發硬或破損就該換成柔軟的新毛巾。"],
+    ["2027-02-22",2,22,"一","農曆丁未年 正月十七","",false,"丟掉一件舊貼身衣物","貼身衣物講求舒適與支撐，失去彈性的款式該溫柔汰換。"],
+    ["2027-02-23",2,23,"二","農曆丁未年 正月十八","",false,"丟掉一個多餘馬克杯","留下每天順手愛用的杯子，把缺角或積灰塵的贈品杯清掉。"],
+    ["2027-02-24",2,24,"三","農曆丁未年 正月十九","",false,"丟掉一支乾掉的彩妝","過期的睫毛膏、唇彩與試用包，清出空間讓化妝台每天都賞心悅目。"],
+    ["2027-02-25",2,25,"四","農曆丁未年 正月二十","",false,"丟掉一件起毛球床單","留下觸感舒適、換洗剛好的寢具套組，睡眠品質也會跟著提升。"],
+    ["2027-02-26",2,26,"五","農曆丁未年 正月廿一","",false,"丟掉一個斷裂髮飾","失去彈性的髮圈、斷齒梳子或用不到的美髮小物，今天就汰換。"],
+    ["2027-02-27",2,27,"六","農曆丁未年 正月廿二","",true,"丟掉一罐過期香料","結塊或早已失去香氣的調味料，留著只會佔據料理檯面。"],
+    ["2027-02-28",2,28,"日","農曆丁未年 正月廿三","和平紀念日",true,"取下一支無用舊鑰匙","鑰匙圈上忘記用途或已換鎖的舊鑰匙，卸下重量更輕便。"],
+    ["2027-03-01",3,1,"一","農曆丁未年 正月廿四","補假",true,"丟掉一支沒水的筆","把筆筒裡的筆逐一試寫，留下滑順好寫的幾支就夠了。"],
+    ["2027-03-02",3,2,"二","農曆丁未年 正月廿五","",false,"清理十封無用電子信","取消不再閱讀的電子報與促銷信，讓收件匣只出現真正重要的訊息。"],
+    ["2027-03-03",3,3,"三","農曆丁未年 正月廿六","",false,"丟掉一件變形上衣","領口鬆垮、褪色或一年沒穿過的 T 恤，穿起來不自在就該告別。"],
+    ["2027-03-04",3,4,"四","農曆丁未年 正月廿七","",false,"丟掉一件缺件小玩意","缺件的拼圖、桌遊或不再玩的休閒小物，清掉後櫃子更清爽。"],
+    ["2027-03-05",3,5,"五","農曆丁未年 正月廿八","",false,"丟掉一件生鏽小零件","工具箱裡重複、生鏽或損壞的小五金，留下真正堪用的工具。"],
+    ["2027-03-06",3,6,"六","農曆丁未年 正月廿九","",true,"丟掉一條老舊皮帶","留下扣環完好、日常好搭的款式，淘汰龜裂或不合用的皮帶。"],
+    ["2027-03-07",3,7,"日","農曆丁未年 正月三十","",true,"清理一件舊 3C 配件","抽屜裡的舊手機殼、舊貼膜與淘汰配件，規劃回收讓抽屜重生。"],
+    ["2027-03-08",3,8,"一","農曆丁未年 二月初一","",false,"丟掉一副刮傷太陽眼鏡","鏡片刮傷或不合臉型的眼鏡，戴起來不舒服就別再留著。"],
+    ["2027-03-09",3,9,"二","農曆丁未年 二月初二","頭牙",false,"刪除一份重複舊檔案","清理電腦桌面與下載資料夾，把過時安裝檔與草稿移進垃圾桶。"],
+    ["2027-03-10",3,10,"三","農曆丁未年 二月初三","",false,"丟掉一個空洗衣精瓶","陽台與洗衣區容易堆積空瓶與壞掉的衣夾，順手清掉立刻整齊。"],
+    ["2027-03-11",3,11,"四","農曆丁未年 二月初四","",false,"丟掉一個見底香氛瓶","燒剩的蠟燭頭或不再喜歡的味道，留出空間迎接新的香氣。"]
+  ];
+
+  const zonePool = [
+    ["整理玄關鞋櫃，捨棄一件不再需要之物","留下常穿好走的鞋，淘汰磨損或不合腳的款式，出門步伐更輕盈。"],
+    ["整理冰箱門邊架，捨棄一件不再需要之物","檢查開封已久的醬料與飲品，過期就果斷清掉，不讓冰箱變成儲藏室。"],
+    ["整理衣櫃掛衣區，捨棄一件不再需要之物","檢視一年沒穿過的上衣或外套，把衣架空間留給真正適合現在的你。"],
+    ["整理浴室置物架，捨棄一件不再需要之物","清掉見底的洗沐空瓶與試用包，保持檯面乾燥清爽，心情也跟著明朗。"],
+    ["整理書桌抽屜，捨棄一件不再需要之物","只留下每天順手使用的文具，把零散雜物清走，專注力自然回來。"],
+    ["整理臥室床頭區，捨棄一件不再需要之物","減少睡前視線裡的雜物堆積，讓臥室回歸單純休息與充電的空間。"],
+    ["整理手機下載資料夾，捨棄一件不再需要之物","刪除看過就忘的暫存檔案與重複截圖，數位空間同樣需要定期呼吸。"],
+    ["整理隨身通勤包，捨棄一件不再需要之物","把包底的零碎紙張、舊口罩套與不再需要的物品清出，明天出門更輕鬆。"],
+    ["整理客廳茶几面，捨棄一件不再需要之物","客廳是全家放鬆的核心，清空桌面雜物，留出泡茶與聊天的好心情。"],
+    ["整理廚房餐具抽屜，捨棄一件不再需要之物","淘汰變形、重複或不好用的料理小工具，每次下廚都更順手愉快。"],
+    ["整理梳妝台角落，捨棄一件不再需要之物","整理髮飾、護手霜與彩妝小物，丟掉過期或損壞品，每天打扮更愉悅。"],
+    ["整理陽台收納角，捨棄一件不再需要之物","清理閒置紙箱、舊衣夾與不再使用的園藝小物，把陽光還給陽台。"]
+  ];
+
+  const holidays2027 = {
+    "2027-04-04":"兒童節","2027-04-05":"清明節","2027-04-06":"補假","2027-04-30":"補假",
+    "2027-05-01":"勞動節","2027-06-09":"端午節","2027-08-08":"七夕","2027-08-16":"中元節",
+    "2027-09-15":"中秋節","2027-09-28":"孔子誕辰紀念日/教師節","2027-10-08":"重陽節",
+    "2027-10-10":"國慶日","2027-10-11":"補假","2027-10-25":"臺灣光復暨金門古寧頭大捷紀念日",
+    "2027-12-24":"補假","2027-12-25":"行憲紀念日","2027-12-31":"補假"
+  };
+
+  const lunarMonths2027 = [
+    ["2027-03-08","二月",30],["2027-04-07","三月",30],["2027-05-06","四月",30],
+    ["2027-06-05","五月",29],["2027-07-04","六月",29],["2027-08-02","七月",30],
+    ["2027-09-01","八月",29],["2027-09-30","九月",29],["2027-10-29","十月",30],
+    ["2027-11-28","十一月",29],["2027-12-28","臘月",30]
+  ];
+  const lunarDays = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+  const weekdays = ["日","一","二","三","四","五","六"];
+
+  function getLunarStr(iso) {
+    for (let i = lunarMonths2027.length - 1; i >= 0; i--) {
+      const [startIso, mName] = lunarMonths2027[i];
+      if (iso >= startIso) {
+        const diff = Math.round((new Date(iso + "T00:00:00Z") - new Date(startIso + "T00:00:00Z")) / 86400000);
+        return `農曆丁未年 ${mName}${lunarDays[diff] || ""}`;
+      }
+    }
+    return "農曆丁未年 二月";
+  }
+
+  let dayCounter = 25;
+  base2027.forEach((item) => {
+    window.CALENDAR_DATA.push({
+      day: dayCounter++,
+      date: item[0],
+      year: 2027,
+      month: item[1],
+      day_of_month: item[2],
+      weekday: item[3],
+      lunar: item[4],
+      festival: item[5],
+      is_holiday: item[6],
+      phase: "2027正式",
+      task: item[7],
+      desc: item[8],
+      done: false,
+      actual_item: ""
+    });
+  });
+
+  let cursor = new Date("2027-03-12T00:00:00Z");
+  const end = new Date("2027-12-31T00:00:00Z");
+  let poolIdx = 0;
+  while (cursor <= end) {
+    const iso = cursor.toISOString().slice(0, 10);
+    const dow = cursor.getUTCDay();
+    const fest = holidays2027[iso] || "";
+    const isHol = dow === 0 || dow === 6 || (Boolean(fest) && fest !== "七夕" && fest !== "中元節" && fest !== "重陽節");
+    const round = Math.floor(poolIdx / zonePool.length) + 1;
+    const [tBase, dBase] = zonePool[poolIdx % zonePool.length];
+    window.CALENDAR_DATA.push({
+      day: dayCounter++,
+      date: iso,
+      year: 2027,
+      month: cursor.getUTCMonth() + 1,
+      day_of_month: cursor.getUTCDate(),
+      weekday: weekdays[dow],
+      lunar: getLunarStr(iso),
+      festival: fest,
+      is_holiday: isHol,
+      phase: "2027正式",
+      task: `${tBase}（第${round}回）`,
+      desc: dBase,
+      done: false,
+      actual_item: ""
+    });
+    poolIdx++;
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  const STORAGE_KEY = "declutter-2027-records-v1";
+  const FORM_CONFIG_KEY = "declutter-2027-google-form-v1";
+  const WUXING_THEME_KEY = "declutter-2027-wuxing-theme-v1";
+  const WUXING_THEMES = [
+    { id: "wood", name: "木", desc: "木 · 森林綠" },
+    { id: "fire", name: "火", desc: "火 · 赤陶橘" },
+    { id: "earth", name: "土", desc: "土 · 暖赭棕" },
+    { id: "metal", name: "金", desc: "金 · 霧鈦金" },
+    { id: "water", name: "水", desc: "水 · 靜謐藍" }
+  ];
+
+  const rows = Array.isArray(window.CALENDAR_DATA)
+    ? window.CALENDAR_DATA.map((row) => ({ ...row }))
+    : [];
+  const praises = Array.isArray(window.PRAISE_MESSAGES) ? window.PRAISE_MESSAGES : [];
+
+  const dateSelect = document.getElementById("dateSelect");
+  const overviewBody = document.getElementById("overviewBody");
+  const saveStatus = document.getElementById("saveStatus");
+  let currentIndex = 0;
+  let statusTimer = null;
+
+  if (rows.length === 0) {
+    document.body.innerHTML = "<main class='shell'><h1>日曆資料載入失敗</h1></main>";
+    return;
+  }
+
+  const TOTAL_DAYS = rows.length;
+  const START_UTC = Date.UTC(2026, 11, 8);
+
+  function escapeHtml(value) {
+    return String((value == null ? "" : value)).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function getTodayIndex() {
+    const now = new Date();
+    const nowUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const idx = Math.floor((nowUtc - START_UTC) / 86400000);
+    return idx >= 0 && idx < TOTAL_DAYS ? idx : -1;
+  }
+
+  function setStatus(message, isError, persist) {
+    saveStatus.textContent = message;
+    saveStatus.classList.toggle("error", Boolean(isError));
+    if (statusTimer) clearTimeout(statusTimer);
+    if (!persist && message) {
+      statusTimer = setTimeout(() => { saveStatus.textContent = ""; }, 4000);
+    }
+  }
+
+  function applyWuxingTheme(themeId, announce) {
+    const found = WUXING_THEMES.find((t) => t.id === themeId) || WUXING_THEMES[0];
+    document.documentElement.setAttribute("data-wuxing", found.id);
+    const labelEl = document.getElementById("wuxingLabel");
+    const btnEl = document.getElementById("wuxingCycleBtn");
+    if (labelEl) labelEl.textContent = found.name;
+    if (btnEl) btnEl.title = `目前：${found.desc}（點擊切換金、木、水、火、土）`;
+    try {
+      localStorage.setItem(WUXING_THEME_KEY, found.id);
+    } catch (_e) {}
+    if (announce) setStatus(`已切換為「${found.desc}」主題色。`);
+  }
+
+  function initWuxingTheme() {
+    let savedId = "wood";
+    try {
+      savedId = localStorage.getItem(WUXING_THEME_KEY) || "wood";
+    } catch (_e) {}
+    applyWuxingTheme(savedId, false);
+    const btnEl = document.getElementById("wuxingCycleBtn");
+    if (btnEl) {
+      btnEl.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-wuxing") || "wood";
+        const idx = WUXING_THEMES.findIndex((t) => t.id === current);
+        const next = WUXING_THEMES[(idx + 1) % WUXING_THEMES.length];
+        applyWuxingTheme(next.id, true);
+      });
+    }
+  }
+
+  function loadSavedRecords() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      rows.forEach((row) => {
+        const record = saved[row.date];
+        if (!record || typeof record !== "object") return;
+        row.done = record.done === true;
+        row.actual_item = typeof record.actual_item === "string" ? record.actual_item : "";
+        if (typeof record.task === "string" && record.task.trim()) row.task = record.task;
+        if (typeof record.desc === "string") row.desc = record.desc;
+      });
+    } catch (_e) {
+      setStatus("無法讀取本機紀錄。", true, true);
+    }
+  }
+
+  function saveRecords(silent) {
+    const saved = {};
+    rows.forEach((row) => {
+      saved[row.date] = {
+        done: row.done === true,
+        actual_item: row.actual_item || "",
+        task: row.task,
+        desc: row.desc
+      };
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      if (!silent) setStatus("已自動儲存於此瀏覽器。");
+      return true;
+    } catch (_e) {
+      setStatus("儲存失敗：請確認瀏覽器未停用本機儲存。", true, true);
+      return false;
+    }
+  }
+
+  function getFormConfig() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FORM_CONFIG_KEY) || "null");
+      if (raw && typeof raw === "object" && raw.actionUrl) {
+        return {
+          rawUrl: raw.rawUrl || "",
+          actionUrl: raw.actionUrl || "",
+          entryDate: raw.entryDate || "",
+          entryTask: raw.entryTask || "",
+          entryActual: raw.entryActual || "",
+          entryStatus: raw.entryStatus || "",
+          autoSync: raw.autoSync !== false
+        };
+      }
+    } catch (_e) {}
+    return { rawUrl: "", actionUrl: "", entryDate: "", entryTask: "", entryActual: "", entryStatus: "", autoSync: true };
+  }
+
+  function isFormConfigured(cfg) {
+    return Boolean(cfg && cfg.actionUrl && (cfg.entryDate || cfg.entryTask || cfg.entryActual));
+  }
+
+  function updateFormStatusDisplay() {
+    const cfg = getFormConfig();
+    const ready = isFormConfigured(cfg);
+    document.getElementById("formLinkStatusText").textContent = ready
+      ? "目前狀態：已連結個人 Google 表單（勾選完成時自動同步）"
+      : "目前狀態：尚未連結";
+  }
+
+  async function submitRowToGoogleForm(row) {
+    const cfg = getFormConfig();
+    if (!isFormConfigured(cfg)) {
+      setStatus("請先設定 Google 表單預填連結。", true);
+      return;
+    }
+    const formData = new URLSearchParams();
+    if (cfg.entryDate) formData.append(cfg.entryDate, row.date);
+    if (cfg.entryTask) formData.append(cfg.entryTask, row.task);
+    if (cfg.entryActual) formData.append(cfg.entryActual, row.actual_item || "（未填寫物品名稱）");
+    if (cfg.entryStatus) formData.append(cfg.entryStatus, row.done ? "已完成一捨" : "未完成");
+
+    setStatus("正在同步到 Google 表單…", false, true);
+    try {
+      await fetch(cfg.actionUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      });
+      setStatus(`已同步「${row.date}」到 Google 表單。`);
+    } catch (_err) {
+      setStatus("Google 表單同步失敗，請檢查網路或連結。", true, true);
+    }
+  }
+
+  function exportCsvFile() {
+    const headers = ["頁碼", "階段", "日期", "星期", "農曆", "節日/休假", "一捨任務", "任務說明", "完成狀態", "實際捨棄物品"];
+    const csvLines = [headers.join(",")];
+    rows.forEach((row) => {
+      const holidayText = row.festival || (row.is_holiday ? "放假日" : "上班日");
+      const doneText = row.done ? "已完成" : "未完成";
+      const phaseText = row.year === 2026 ? "2026跨年暖身" : "2027正式日曆";
+      const cols = [
+        row.day, phaseText, row.date, `星期${row.weekday}`, row.lunar,
+        holidayText, row.task, row.desc, doneText, row.actual_item || ""
+      ].map((val) => `"${String((val == null ? "" : val)).replace(/"/g, '""')}"`);
+      csvLines.push(cols.join(","));
+    });
+    const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    triggerDownload(blob, `一日一捨紀錄_${new Date().toISOString().slice(0, 10)}.csv`);
+    setStatus("已匯出 Excel 留底檔（CSV）。");
+  }
+
+  function exportJsonBackup() {
+    const payload = {
+      app: "2027 一日一捨日曆（含2026暖身）",
+      exported_at: new Date().toISOString(),
+      records: rows.map((r) => ({
+        date: r.date, done: r.done, actual_item: r.actual_item, task: r.task, desc: r.desc
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+    triggerDownload(blob, `一日一捨備份_${new Date().toISOString().slice(0, 10)}.json`);
+    setStatus("已下載進度備份檔（JSON）。");
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderDateOptions() {
+    const todayIdx = getTodayIndex();
+    dateSelect.innerHTML = rows.map((row, index) => {
+      const todayMark = index === todayIdx ? "【今天】" : "";
+      const yearPrefix = row.year === 2026 ? "2026/" : "2027/";
+      const mdText = `${row.month}月${row.day_of_month}日`;
+      return `<option value="${index}">${todayMark}${yearPrefix}${mdText}（週${escapeHtml(row.weekday)}）${row.is_holiday ? " · 放假" : ""}</option>`;
+    }).join("");
+  }
+
+  function spawnTearGhost(direction) {
+    if (!direction) return;
+    const stack = document.getElementById("calendarPadStack");
+    const card = document.getElementById("calendarCard");
+    if (!stack || !card) return;
+
+    const oldGhosts = stack.querySelectorAll(".tear-ghost-sheet");
+    oldGhosts.forEach((g) => g.remove());
+
+    const ghost = card.cloneNode(true);
+    ghost.removeAttribute("id");
+    ghost.removeAttribute("aria-live");
+    ghost.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    ghost.classList.remove("calendar-card");
+    ghost.classList.add("tear-ghost-sheet", direction > 0 ? "rip-away" : "rip-back");
+    ghost.setAttribute("aria-hidden", "true");
+    stack.appendChild(ghost);
+    ghost.addEventListener("animationend", () => ghost.remove(), { once: true });
+    setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 650);
+  }
+
+  function renderCalendar(direction) {
+    if (direction) spawnTearGhost(direction);
+    const row = rows[currentIndex];
+    const todayIdx = getTodayIndex();
+    const card = document.getElementById("calendarCard");
+    card.classList.toggle("is-holiday", Boolean(row.is_holiday));
+
+    document.getElementById("monthLabel").textContent = row.year === 2026 ? `2026年 ${row.month}月` : `${row.month}月`;
+    document.getElementById("dayNumber").textContent = row.day_of_month;
+    document.getElementById("weekday").textContent = `星期${row.weekday}`;
+    document.getElementById("lunar").textContent = row.lunar;
+    document.getElementById("task").textContent = row.task;
+    document.getElementById("description").textContent = row.desc;
+    document.getElementById("pageNumber").textContent = `Paper . ${String(row.day).padStart(3, "0")} / ${TOTAL_DAYS}`;
+    document.getElementById("todayBadge").hidden = currentIndex !== todayIdx;
+    document.getElementById("warmupBadge").hidden = row.year !== 2026;
+
+    const holidayLabel = document.getElementById("holidayLabel");
+    holidayLabel.textContent = row.festival || (row.is_holiday ? "放假日" : "上班日");
+    holidayLabel.classList.toggle("is-holiday", Boolean(row.is_holiday));
+
+    document.getElementById("doneStamp").hidden = !row.done;
+    document.getElementById("doneCheckbox").checked = Boolean(row.done);
+    document.getElementById("actualItem").value = row.actual_item || "";
+
+    const praiseBox = document.getElementById("praiseBox");
+    if (row.done && praises.length > 0) {
+      praiseBox.textContent = praises[currentIndex % praises.length];
+      praiseBox.hidden = false;
+    } else {
+      praiseBox.hidden = true;
+    }
+
+    const gcalLink = document.getElementById("openGcalLink");
+    if (gcalLink) {
+      gcalLink.href = `https://calendar.google.com/calendar/r/day/${row.year}/${row.month}/${row.day_of_month}`;
+    }
+
+    dateSelect.value = String(currentIndex);
+    document.getElementById("previousDay").disabled = currentIndex === 0;
+    document.getElementById("nextDay").disabled = currentIndex === TOTAL_DAYS - 1;
+  }
+
+  function updateProgress() {
+    const completed = rows.filter((row) => row.done).length;
+    document.getElementById("headerProgress").innerHTML = `已完成 <strong>${completed}</strong> / ${TOTAL_DAYS} 天`;
+  }
+
+  function renderOverview() {
+    const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+    const matchingRows = rows.filter((row) => {
+      const haystack = [row.date, row.weekday, row.lunar, row.festival, row.task, row.desc, row.actual_item, row.phase].join(" ").toLocaleLowerCase();
+      return haystack.includes(query);
+    });
+    overviewBody.innerHTML = matchingRows.map((row) => {
+      const index = row.day - 1;
+      const holiday = row.festival || (row.is_holiday ? "放假日" : "上班日");
+      const phaseTag = row.year === 2026 ? '<br><span class="hint">暖身練習</span>' : "";
+      return `<tr data-index="${index}" class="${row.is_holiday ? "is-holiday" : ""}">
+        <td>${escapeHtml(row.date)}${phaseTag}</td>
+        <td>週${escapeHtml(row.weekday)}<br><span class="hint">${escapeHtml(row.lunar)}</span></td>
+        <td>${escapeHtml(holiday)}</td>
+        <td>${escapeHtml(row.task)}</td>
+        <td>${row.done ? '<span class="done-badge">已一捨</span>' : "—"}</td>
+        <td class="hide-mobile">${escapeHtml(row.actual_item || "—")}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("emptySearch").hidden = matchingRows.length > 0;
+  }
+
+  function selectDay(index) {
+    const nextIdx = Math.max(0, Math.min(TOTAL_DAYS - 1, index));
+    const dir = nextIdx === currentIndex ? 0 : (nextIdx > currentIndex ? 1 : -1);
+    currentIndex = nextIdx;
+    renderCalendar(dir);
+  }
+
+  function showTab(which) {
+    const isDaily = which === "daily";
+    document.getElementById("dailyTab").setAttribute("aria-selected", String(isDaily));
+    document.getElementById("overviewTab").setAttribute("aria-selected", String(!isDaily));
+    document.getElementById("dailyView").hidden = !isDaily;
+    document.getElementById("overviewView").hidden = isDaily;
+    if (!isDaily) renderOverview();
+  }
+
+  function safeRun(fn) {
+    try { fn(); } catch (_e) {}
+  }
+
+  function startApp() {
+    safeRun(() => {
+      const notice = document.getElementById("quicklookNotice");
+      if (notice) notice.style.display = "none";
+    });
+    safeRun(initWuxingTheme);
+    safeRun(loadSavedRecords);
+    safeRun(() => {
+      const initialTodayIdx = getTodayIndex();
+      if (initialTodayIdx !== -1) currentIndex = initialTodayIdx;
+    });
+    safeRun(renderDateOptions);
+    safeRun(updateFormStatusDisplay);
+    safeRun(renderCalendar);
+    safeRun(updateProgress);
+    safeRun(renderOverview);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startApp);
+  } else {
+    startApp();
+  }
+
+  safeRun(() => document.getElementById("previousDay").addEventListener("click", () => selectDay(currentIndex - 1)));
+  safeRun(() => document.getElementById("nextDay").addEventListener("click", () => selectDay(currentIndex + 1)));
+  safeRun(() => document.getElementById("jumpTodayButton").addEventListener("click", () => {
+    const idx = getTodayIndex();
+    selectDay(idx !== -1 ? idx : 0);
+    setStatus(idx !== -1 ? "已跳轉到今天。" : "已回到第一頁（2026/12/8）。");
+  });
+
+  safeRun(() => dateSelect.addEventListener("change", () => selectDay(Number(dateSelect.value))));
+  safeRun(() => document.getElementById("dailyTab").addEventListener("click", () => showTab("daily")));
+  safeRun(() => document.getElementById("overviewTab").addEventListener("click", () => showTab("overview")));
+  safeRun(() => document.getElementById("searchInput").addEventListener("input", renderOverview));
+
+  safeRun(() => document.getElementById("doneCheckbox").addEventListener("change", (event) => {
+    rows[currentIndex].done = event.target.checked;
+    saveRecords();
+    renderCalendar();
+    updateProgress();
+    renderOverview();
+
+    const cfg = getFormConfig();
+    if (event.target.checked && isFormConfigured(cfg) && cfg.autoSync) {
+      submitRowToGoogleForm(rows[currentIndex]);
+    }
+  });
+
+  document.getElementById("actualItem").addEventListener("input", (event) => {
+    rows[currentIndex].actual_item = event.target.value.trim();
+    saveRecords();
+    renderOverview();
+  });
+
+  document.getElementById("exportCsvButton").addEventListener("click", exportCsvFile);
+  document.getElementById("overviewExportCsv").addEventListener("click", exportCsvFile);
+  document.getElementById("exportJsonButton").addEventListener("click", exportJsonBackup);
+
+  const importJsonInput = document.getElementById("importJsonInput");
+  document.getElementById("importJsonButton").addEventListener("click", () => importJsonInput.click());
+  importJsonInput.addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const list = Array.isArray(parsed) ? parsed : parsed.records;
+        if (!Array.isArray(list)) throw new Error("格式不符");
+        const map = new Map(list.map((item) => [item.date, item]));
+        let count = 0;
+        rows.forEach((row) => {
+          const rec = map.get(row.date);
+          if (rec) {
+            row.done = rec.done === true;
+            row.actual_item = typeof rec.actual_item === "string" ? rec.actual_item : "";
+            if (typeof rec.task === "string" && rec.task.trim()) row.task = rec.task;
+            if (typeof rec.desc === "string") row.desc = rec.desc;
+            if (row.done) count++;
+          }
+        });
+        saveRecords(true);
+        renderCalendar();
+        updateProgress();
+        renderOverview();
+        document.getElementById("settingsDialog").close();
+        setStatus(`備份還原成功，共載入 ${count} 天已完成紀錄。`);
+      } catch (_err) {
+        alert("還原失敗：請選擇正確的 JSON 備份檔案。");
+      } finally {
+        importJsonInput.value = "";
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  overviewBody.addEventListener("click", (event) => {
+    const row = event.target.closest("tr[data-index]");
+    if (!row) return;
+    selectDay(Number(row.dataset.index));
+    showTab("daily");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  const settingsDialog = document.getElementById("settingsDialog");
+  document.getElementById("settingsButton").addEventListener("click", () => {
+    const cfg = getFormConfig();
+    document.getElementById("prefillUrlInput").value = cfg.rawUrl || "";
+    document.getElementById("actualItem").value = rows[currentIndex].actual_item || "";
+    updateFormStatusDisplay();
+    if (typeof settingsDialog.showModal === "function") { settingsDialog.showModal(); } else { settingsDialog.setAttribute("open", ""); }
+  });
+  document.getElementById("closeSettings").addEventListener("click", () => settingsDialog.close());
+
+  function parsePrefillUrl(rawUrl) {
+    const urlObj = new URL(rawUrl);
+    const cleanAction = `${urlObj.origin}${urlObj.pathname}`.replace(/\/viewform\/?$/, "/formResponse");
+    const entries = [];
+    urlObj.searchParams.forEach((_val, key) => {
+      if (key.startsWith("entry.") && !entries.includes(key)) entries.push(key);
+    });
+    if (!cleanAction.includes("/forms/") || entries.length === 0) throw new Error("invalid");
+    return {
+      rawUrl,
+      actionUrl: cleanAction,
+      entryDate: entries[0] || "",
+      entryTask: entries[1] || "",
+      entryActual: entries[2] || "",
+      entryStatus: entries[3] || "",
+      autoSync: true
+    };
+  }
+
+  function saveSingleUrlConfig(shouldSyncNow) {
+    const rawUrl = document.getElementById("prefillUrlInput").value.trim();
+    if (!rawUrl) {
+      alert("請先貼上 Google 表單預填連結。");
+      return;
+    }
+    try {
+      const cfg = parsePrefillUrl(rawUrl);
+      localStorage.setItem(FORM_CONFIG_KEY, JSON.stringify(cfg));
+      updateFormStatusDisplay();
+      if (typeof settingsDialog.close === "function") { settingsDialog.close(); } else { settingsDialog.removeAttribute("open"); }
+      if (shouldSyncNow) {
+        submitRowToGoogleForm(rows[currentIndex]);
+      } else {
+        setStatus("已連結個人 Google 表單，勾選完成時將自動同步。");
+      }
+    } catch (_e) {
+      alert("網址格式不正確，請貼上 Google 表單的「預先填入的連結」。");
+    }
+  }
+
+  document.getElementById("saveFormConfigBtn").addEventListener("click", () => saveSingleUrlConfig(false));
+  document.getElementById("manualSyncNowBtn").addEventListener("click", () => saveSingleUrlConfig(true));
+  document.getElementById("clearFormConfig").addEventListener("click", () => {
+    localStorage.removeItem(FORM_CONFIG_KEY);
+    updateFormStatusDisplay();
+    if (typeof settingsDialog.close === "function") { settingsDialog.close(); } else { settingsDialog.removeAttribute("open"); }
+    setStatus("已解除個人 Google 表單連結。");
+  });
+
+  const helpDialog = document.getElementById("helpDialog");
+  document.getElementById("helpButton").addEventListener("click", () => helpDialog.showModal());
+  document.getElementById("closeHelp").addEventListener("click", () => helpDialog.close());
+
+  document.addEventListener("keydown", (event) => {
+    const tag = (event.target && event.target.tagName) || "";
+    const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (event.key === "F1") {
+      event.preventDefault();
+      if (typeof helpDialog.showModal === "function") { helpDialog.showModal(); } else { helpDialog.setAttribute("open", ""); }
+    } else if (!isTyping && event.key === "ArrowLeft") {
+      selectDay(currentIndex - 1);
+    } else if (!isTyping && event.key === "ArrowRight") {
+      selectDay(currentIndex + 1);
+    }
+  });
+})();
+</script>
+</body>
+</html>
