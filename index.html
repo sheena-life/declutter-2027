@@ -583,7 +583,6 @@
       #printArea { display: block !important; color: #222; font-family: "Noto Sans TC", sans-serif; }
       #printArea h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: 0.05em; }
       #printArea .print-name { font-size: 12pt; margin: 0 0 8pt; }
-      #printArea .print-url { font-size: 9pt; color: #666; margin-top: 8pt; }
       #printArea table { width: 100%; border-collapse: collapse; table-layout: fixed; }
       #printArea th { font-size: 10pt; padding: 3pt; border: 1px solid #999; }
       #printArea th.is-red { color: #b23a2e; }
@@ -1296,13 +1295,13 @@
         prevMonthBtn.disabled = calYear === 2026 && calMonth === 11;
         nextMonthBtn.disabled = calYear === 2027 && calMonth === 11;
         calGrid.innerHTML = "";
-        ["日", "一", "二", "三", "四", "五", "六"].forEach((w, wi) => {
+        ["一", "二", "三", "四", "五", "六", "日"].forEach((w, wi) => {
           const el = document.createElement("span");
-          el.className = "cal-weekday" + (wi === 0 || wi === 6 ? " is-red" : "");
+          el.className = "cal-weekday" + (wi === 5 || wi === 6 ? " is-red" : "");
           el.textContent = w;
           calGrid.appendChild(el);
         });
-        const firstWeekday = new Date(calYear, calMonth, 1).getDay();
+        const firstWeekday = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
         const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
         for (let i = 0; i < firstWeekday; i++) calGrid.appendChild(document.createElement("span"));
         const todayKey = fmtKey(new Date());
@@ -1586,7 +1585,7 @@
       function buildPrintSheet() {
         const name = (printName && printName.value ? printName.value.trim() : "");
         const y = calYear, m = calMonth;
-        const firstWeekday = new Date(y, m, 1).getDay();
+        const firstWeekday = (new Date(y, m, 1).getDay() + 6) % 7;
         const daysInMonth = new Date(y, m + 1, 0).getDate();
         let cells = "";
         for (let i = 0; i < firstWeekday; i++) cells += "<td></td>";
@@ -1611,9 +1610,8 @@
         return (
           `<h1>${rocYearMonth(y, m)} · 一日一捨</h1>` +
           (name ? `<p class="print-name">姓名：${escHtml(name)}</p>` : "") +
-          `<table><thead><tr>${["日","一","二","三","四","五","六"].map((w, i) => `<th${(i === 0 || i === 6) ? ' class="is-red"' : ""}>${w}</th>`).join("")}</tr></thead>` +
-          `<tbody><tr>${cells}</tr></tbody></table>` +
-          `<p class="print-url">sheena-life.github.io/declutter-2027/</p>`
+          `<table><thead><tr>${["一","二","三","四","五","六","日"].map((w, i) => `<th${(i === 5 || i === 6) ? ' class="is-red"' : ""}>${w}</th>`).join("")}</tr></thead>` +
+          `<tbody><tr>${cells}</tr></tbody></table>`
         );
       }
       function buildPrintHTML() {
@@ -1625,7 +1623,6 @@
           "body { color: #222; font-family: \"Noto Sans TC\", sans-serif; margin: 0; }" +
           "h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: 0.05em; }" +
           ".print-name { font-size: 12pt; margin: 0 0 8pt; }" +
-          ".print-url { font-size: 9pt; color: #666; margin-top: 8pt; }" +
           "table { width: 100%; border-collapse: collapse; table-layout: fixed; }" +
           "th { font-size: 10pt; padding: 3pt; border: 1px solid #999; }" +
           "th.is-red { color: #b23a2e; }" +
