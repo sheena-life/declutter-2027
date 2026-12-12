@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .day-num{font-size:10.5px;font-weight:700;color:var(--date);align-self:flex-start;padding-left:2px}
 .day-cell.weekend .day-num,.day-cell.today .day-num{color:var(--pink-deep)}
 .icons-box{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding-top:2px;overflow:hidden}
-.mini-svg{display:inline-flex;flex-shrink:0}.count-1 .mini-svg,.count-2 .mini-svg{width:26px;height:26px}.count-3 .mini-svg{width:22px;height:22px}.count-4 .mini-svg{width:18px;height:18px}.count-5 .mini-svg{width:15px;height:15px}.count-6 .mini-svg{width:12.5px;height:12.5px}
+.mini-svg{display:inline-flex;flex-shrink:0}.count-1 .mini-svg,.count-2 .mini-svg{width:26px;height:26px}.count-3 .mini-svg{width:22px;height:22px}.count-4 .mini-svg{width:18px;height:18px}.count-5 .mini-svg{width:15px;height:15px}.count-6 .mini-svg{width:13px;height:13px}
 .modal-mask{position:fixed;inset:0;background:rgba(74,59,53,.36);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.modal-mask.show{display:flex}
 .modal-card{width:100%;max-width:420px;background:var(--bg);border-radius:22px;padding:16px;border:2px solid var(--pink)}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.modal-date{font-size:16px;font-weight:800}
@@ -55,8 +55,8 @@ const now=new Date(),TY=now.getFullYear(),TM=now.getMonth(),TD=now.getDate();let
 const keyOf=(y,m,d)=>`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const isFuture=(y,m,d)=>y!==TY?y>TY:m!==TM?m>TM:d>TD;
 document.getElementById("statsGrid").innerHTML=ITEMS.map(i=>`<div class="stat-item"><span class="stat-icon">${SVGS[i.key]}</span><span>${i.short} <span class="stat-num" id="stat-${i.key}">0</span> 天</span></div>`).join("");
 document.getElementById("loveIcon").innerHTML=SVGS.love;document.getElementById("toggleList").innerHTML=ITEMS.map(i=>`<button class="toggle-btn" data-type="${i.key}"><div class="toggle-svg">${SVGS[i.key]}</div><div class="toggle-label">${i.label}</div></button>`).join("");
-function render(){document.getElementById("monthTitle").textContent=`${viewYear}年 ${viewMonth+1}月`;const grid=document.getElementById("daysGrid");grid.innerHTML="";const offset=(new Date(viewYear,viewMonth,1).getDay()+6)%7,days=new Date(viewYear,viewMonth+1,0).getDate();const counts={};ITEMS.forEach(i=>counts[i.key]=0);
-for(let i=0;i<42;i++){const cell=document.createElement("div"),day=i-offset+1;if(day<1||day>days){cell.className="day-cell empty";grid.appendChild(cell);continue}
+function render(){document.getElementById("monthTitle").textContent=`${viewYear}年 ${viewMonth+1}月`;const grid=document.getElementById("daysGrid");grid.innerHTML="";const offset=(new Date(viewYear,viewMonth,1).getDay()+6)%7,days=new Date(viewYear,viewMonth+1,0).getDate(),weeks=Math.ceil((offset+days)/7);grid.style.gridTemplateRows=`repeat(${weeks},1fr)`;const counts={};ITEMS.forEach(i=>counts[i.key]=0);
+for(let i=0;i<weeks*7;i++){const cell=document.createElement("div"),day=i-offset+1;if(day<1||day>days){cell.className="day-cell empty";grid.appendChild(cell);continue}
 const data=norm(records[keyOf(viewYear,viewMonth,day)]),future=isFuture(viewYear,viewMonth,day);ITEMS.forEach(it=>{if(data[it.key])counts[it.key]++});
 cell.className="day-cell"+(i%7>=5?" weekend":"")+(viewYear===TY&&viewMonth===TM&&day===TD?" today":"")+(future?" future":"");const k=keyOf(viewYear,viewMonth,day);cell.innerHTML=`<div class="day-top"><div class="day-num">${day}</div>${(typeof notes[k]==="string"&&notes[k].trim())||data.love?'<span class="note-dot"></span>':""}</div>`;
 const active=ITEMS.filter(it=>data[it.key]);if(active.length){const box=document.createElement("div");box.className=`icons-box count-${active.length}`;box.innerHTML=active.map(it=>`<span class="mini-svg">${SVGS[it.key]}</span>`).join("");cell.appendChild(box)}
