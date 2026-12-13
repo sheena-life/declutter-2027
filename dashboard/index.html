@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>今日儀表板</title>
+  <meta name="apple-mobile-web-app-title" content="今日儀表板">
+  <meta name="application-name" content="今日儀表板">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#fbf4e9">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fbf4e9'/%3E%3Crect x='14' y='14' width='152' height='152' rx='32' fill='%23fffdf9' stroke='%23f2c6d0' stroke-width='4'/%3E%3Ccircle cx='90' cy='102' r='44' fill='%23efe3d3' stroke='%238c7361' stroke-width='4'/%3E%3Ccircle cx='66' cy='72' r='16' fill='%23efe3d3' stroke='%238c7361' stroke-width='4'/%3E%3Ccircle cx='114' cy='72' r='16' fill='%23efe3d3' stroke='%238c7361' stroke-width='4'/%3E%3Cpath d='M90 62 C78 52, 64 58, 70 70 C74 76, 84 72, 90 67 C96 72, 106 76, 110 70 C116 58, 102 52, 90 62 Z' fill='%23ec8ea7' stroke='%238c7361' stroke-width='3'/%3E%3Ccircle cx='90' cy='65' r='5' fill='%23f9d5df'/%3E%3Ccircle cx='75' cy='100' r='5' fill='%2359473b'/%3E%3Ccircle cx='105' cy='100' r='5' fill='%2359473b'/%3E%3Cellipse cx='65' cy='110' rx='7' ry='4.5' fill='%23f4b6c5'/%3E%3Cellipse cx='115' cy='110' rx='7' ry='4.5' fill='%23f4b6c5'/%3E%3Cpath d='M84 111 Q90 117 96 111' fill='none' stroke='%2359473b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fbf4e9'/%3E%3Ccircle cx='32' cy='36' r='18' fill='%23efe3d3' stroke='%238c7361' stroke-width='2.5'/%3E%3Cpath d='M32 19 C26 14, 19 17, 22 23 C24 26, 29 24, 32 21 C35 24, 40 26, 42 23 C45 17, 38 14, 32 19 Z' fill='%23ec8ea7'/%3E%3Ccircle cx='26' cy='35' r='2.3' fill='%2359473b'/%3E%3Ccircle cx='38' cy='35' r='2.3' fill='%2359473b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-cream: #fbf4e9;
+      --paper-dot: #efe3cf;
+      --card-bg: #fffdf9;
+      --card-border: #eddccb;
+      --pink-main: #e4839e;
+      --pink-deep: #c95f7f;
+      --pink-soft: #fcebf0;
+      --pink-border: #f4c8d5;
+      --ink-main: #4a3b32;
+      --ink-muted: #8b7768;
+      --ink-faded: #b8a99d;
+      --line-soft: #f2e8dc;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 3px 0 rgba(168, 138, 114, 0.12);
+    }
+
+    /* 頂部日期列 */
+    .date-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #fff9f2;
+      border-color: var(--pink-border);
+    }
+
+    .date-main {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--ink-main);
+    }
+
+    .date-weekday {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      background: var(--pink-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* 區段標題 */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--pink-main);
+    }
+
+    /* 按鈕樣式（大且好按） */
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      background: #f8dce5;
+    }
+
+    .btn-primary {
+      background: var(--pink-main);
+      border-color: var(--pink-main);
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: var(--pink-deep);
+      border-color: var(--pink-deep);
+    }
+
+    /* 林口天氣 */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .weather-pill {
+      background: #fcf6ee;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .weather-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .weather-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .weather-tip {
+      font-size: 15px;
+      color: var(--ink-main);
+      background: var(--pink-soft);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-weight: 600;
+    }
+
+    .weather-error {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #f8f1e7;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* 行程與提醒雙欄（窄螢幕自動上下排） */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 400px) {
+      .dual-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .schedule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .schedule-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: #fcf7f0;
+      font-size: 15px;
+    }
+
+    .schedule-time {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .schedule-text {
+      font-weight: 600;
+      color: var(--ink-main);
+      word-break: break-word;
+    }
+
+    .schedule-item.is-past {
+      opacity: 0.45;
+    }
+
+    .schedule-item.is-next {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-main);
+    }
+
+    .schedule-item.is-next .schedule-time {
+      color: var(--pink-deep);
+    }
+
+    .next-badge {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--pink-main);
+      padding: 1px 6px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    /* 重要提醒 */
+    .reminder-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      border: 1.5px solid var(--card-border);
+      background: #fffaf3;
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 16px;
+      color: var(--ink-main);
+      font-family: inherit;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--pink-main);
+      background: #ffffff;
+    }
+
+    .reminder-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reminder-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 4px 4px 8px;
+      border-radius: 12px;
+      background: #fcf7f0;
+    }
+
+    .reminder-check-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-main);
+      cursor: pointer;
+      font-family: inherit;
+      word-break: break-word;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--pink-main);
+      background: #ffffff;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reminder-item.is-done .check-box {
+      background: var(--pink-main);
+    }
+
+    .reminder-item.is-done .check-box::after {
+      content: "";
+      width: 10px;
+      height: 5px;
+      border-left: 2.5px solid #ffffff;
+      border-bottom: 2.5px solid #ffffff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .reminder-item.is-done .reminder-label {
+      text-decoration: line-through;
+      color: var(--ink-faded);
+    }
+
+    .del-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .del-btn:active {
+      background: #f5e6d8;
+      color: var(--pink-deep);
+    }
+
+    .empty-hint {
+      font-size: 14px;
+      color: var(--ink-muted);
+      padding: 6px 2px;
+    }
+
+    /* 感恩日記 */
+    .prompt-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      background: var(--pink-soft);
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .diary-textarea {
+      width: 100%;
+      min-height: 66px;
+      resize: vertical;
+      border: 1.5px solid var(--card-border);
+      background: #fffaf3;
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 16px;
+      color: var(--ink-main);
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .diary-textarea:focus {
+      outline: none;
+      border-color: var(--pink-main);
+      background: #ffffff;
+    }
+
+    .diary-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .diary-actions .btn {
+      flex: 1;
+    }
+
+    .save-status {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .history-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-panel[hidden] {
+      display: none;
+    }
+
+    .history-entry {
+      background: #fcf7f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .history-date {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-deep);
+      margin-bottom: 3px;
+    }
+
+    .history-body {
+      font-size: 15px;
+      color: var(--ink-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 毛毛的金句 */
+    .maomao-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff9f2;
+      border-color: var(--pink-border);
+    }
+
+    .maomao-avatar {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .maomao-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .maomao-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-deep);
+      margin-bottom: 2px;
+    }
+
+    .maomao-quote {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 1. 日期列 -->
+    <header class="card date-bar" aria-label="今日日期">
+      <div id="dateMain" class="date-main"></div>
+      <div id="dateWeekday" class="date-weekday"></div>
+    </header>
+
+    <!-- 2. 林口天氣 -->
+    <section class="card" aria-label="林口天氣">
+      <div class="section-head">
+        <div class="section-title">林口天氣</div>
+        <button id="refreshWeatherBtn" class="btn" type="button">更新</button>
+      </div>
+      <div id="weatherBox">
+        <div class="weather-error">天氣讀取中</div>
+      </div>
+    </section>
+
+    <!-- 3. 今日行程 與 4. 重要提醒 -->
+    <div class="dual-grid">
+      <section class="card" aria-label="今日行程">
+        <div class="section-head">
+          <div class="section-title">今日行程</div>
+        </div>
+        <ul id="scheduleList" class="schedule-list"></ul>
+      </section>
+
+      <section class="card" aria-label="重要提醒">
+        <div class="section-head">
+          <div class="section-title">重要提醒</div>
+        </div>
+        <form id="reminderForm" class="reminder-form">
+          <input id="reminderInput" class="text-input" type="text" placeholder="新增提醒" aria-label="新增提醒">
+          <button class="btn btn-primary" type="submit">新增</button>
+        </form>
+        <ul id="reminderList" class="reminder-list"></ul>
+      </section>
+    </div>
+
+    <!-- 5. 感恩日記 -->
+    <section class="card" aria-label="感恩日記">
+      <div class="section-head">
+        <div class="section-title">感恩日記</div>
+        <span id="diarySaveStatus" class="save-status"></span>
+      </div>
+      <div id="diaryPrompt" class="prompt-text"></div>
+      <textarea id="diaryInput" class="diary-textarea" placeholder="寫下今天值得感謝的小事" aria-label="感恩日記內容"></textarea>
+      <div class="diary-actions">
+        <button id="nextPromptBtn" class="btn" type="button">換一句</button>
+        <button id="saveDiaryBtn" class="btn btn-primary" type="button">儲存</button>
+        <button id="toggleHistoryBtn" class="btn" type="button">看以前的</button>
+      </div>
+      <div id="diaryHistory" class="history-panel" hidden></div>
+    </section>
+
+    <!-- 6. 毛毛的金句 -->
+    <section class="card maomao-card" aria-label="毛毛的金句">
+      <svg class="maomao-avatar" viewBox="0 0 88 88" role="img" aria-label="戴粉紅蝴蝶結的毛茸茸小生物毛毛">
+        <circle cx="44" cy="44" r="41" fill="#fcebf0" stroke="#f4c8d5" stroke-width="2"/>
+        <!-- 毛茸茸耳朵 -->
+        <circle cx="27" cy="29" r="10" fill="#efe2d0" stroke="#7c6555" stroke-width="2.5"/>
+        <circle cx="61" cy="29" r="10" fill="#efe2d0" stroke="#7c6555" stroke-width="2.5"/>
+        <!-- 毛茸茸身體外輪廓 -->
+        <path d="M44 22 C52 19, 60 23, 63 30 C69 34, 71 42, 68 49 C71 56, 66 64, 59 66 C54 71, 48 70, 44 72 C40 70, 34 71, 29 66 C22 64, 17 56, 20 49 C17 42, 19 34, 25 30 C28 23, 36 19, 44 22 Z" fill="#f3e7d6" stroke="#7c6555" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- 頭頂粉紅蝴蝶結 -->
+        <path d="M44 21 C36 14, 27 18, 31 26 C33 30, 40 27, 44 24 C48 27, 55 30, 57 26 C61 18, 52 14, 44 21 Z" fill="#e4839e" stroke="#7c6555" stroke-width="2"/>
+        <circle cx="44" cy="23" r="3.4" fill="#fcebf0" stroke="#7c6555" stroke-width="1.6"/>
+        <!-- 眼睛、腮紅與微笑 -->
+        <circle cx="34" cy="46" r="3.2" fill="#4a3b32"/>
+        <circle cx="54" cy="46" r="3.2" fill="#4a3b32"/>
+        <circle cx="33" cy="44.8" r="1" fill="#ffffff"/>
+        <circle cx="53" cy="44.8" r="1" fill="#ffffff"/>
+        <ellipse cx="27" cy="52" rx="4.5" ry="2.8" fill="#f3b2c4"/>
+        <ellipse cx="61" cy="52" rx="4.5" ry="2.8" fill="#f3b2c4"/>
+        <path d="M40 53 Q44 57 48 53" fill="none" stroke="#4a3b32" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div class="maomao-content">
+        <div class="maomao-name">毛毛的金句</div>
+        <div id="maomaoQuote" class="maomao-quote"></div>
+        <button id="nextQuoteBtn" class="btn" type="button">再來一句</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 今日行程資料（可直接修改時間與事情，格式為 24 小時制 HH:MM）
+    const TODAY_SCHEDULE = [
+      { time: "08:00", title: "黑咖啡與整理桌面" },
+      { time: "09:30", title: "處理行政與信件" },
+      { time: "12:15", title: "午餐休息走走" },
+      { time: "15:00", title: "下午待辦確認" },
+      { time: "18:30", title: "清淡晚餐" },
+      { time: "20:00", title: "伸展運動與閱讀" }
+    ];
+
+    // 感恩日記每日提示（共 32 句，依日期輪替）
+    const GRATITUDE_PROMPTS = [
+      "今天誰幫了你一個小忙？",
+      "今天吃到什麼好吃的？",
+      "今天有哪個瞬間讓你鬆了一口氣？",
+      "今天身體哪個部分很給力？",
+      "今天聽到一句讓你覺得舒服的話是什麼？",
+      "家裡哪樣物品今天幫了你的忙？",
+      "今天的天氣或光線有哪裡不錯？",
+      "今天順利完成的一件小事是什麼？",
+      "今天有沒有對自己多一點耐心？",
+      "最近買的哪樣東西讓你覺得很值得？",
+      "今天有哪個決定讓你覺得很安心？",
+      "今天路上看到什麼可愛的畫面？",
+      "今天喝到最順口的一杯飲料是什麼？",
+      "今天有誰傳訊息想到你？",
+      "今天少做了一件勉強自己的事嗎？",
+      "今天房間哪個角落看起來很清爽？",
+      "今天學到一個實用的小知識是什麼？",
+      "今天有沒有準時吃飯或喝水？",
+      "今天哪一首歌陪你度過不錯的時光？",
+      "今天替明天的自己先準備好了什麼？",
+      "今天看到哪個陌生人做了貼心的事？",
+      "今天有沒有好好坐著休息五分鐘？",
+      "過去一週裡，你最感謝自己堅持了什麼？",
+      "今天丟掉或收好了一樣佔空間的東西嗎？",
+      "今天工作或生活上有什麼比想像中順利？",
+      "今天哪個味道讓你覺得很放鬆？",
+      "今天有沒有把心裡的話好好說出來？",
+      "現在身邊有哪個資源讓你覺得很方便？",
+      "今天有哪一次深呼吸讓你安靜下來？",
+      "今天有什麼小幸運剛好被你遇到？",
+      "今天睡前最想跟自己說哪一句謝謝？",
+      "回頭看今天的清單，哪一格最讓你滿意？"
+    ];
+
+    // 毛毛的金句（共 32 句，口吻像朋友聊天）
+    const MAOMAO_QUOTES = [
+      "慢慢來，比較快。",
+      "今天的你，已經很努力了。",
+      "先把一件小事做好就好。",
+      "累了就坐一下，事情不會長腳跑掉。",
+      "不用每件事都做到滿分，有完成就很棒。",
+      "先喝一口溫水，再決定下一步。",
+      "今天不想衝刺也沒關係，散步也算前進。",
+      "把桌清出一塊空位，腦袋也會跟著安靜。",
+      "別人的進度是別人的，你按自己的節奏走。",
+      "忘記回訊息就現在回一句，不用寫長文道歉。",
+      "能早點睡覺，就是今天最划算的投資。",
+      "卡住的時候先去洗個臉，答案等一下再找。",
+      "你已經處理完好多以前覺得很煩的事了。",
+      "今天有好好吃一頓飯，就值得加分。",
+      "少拿一樣不需要的東西，生活就輕一點。",
+      "心情有點悶很正常，不用急著把它趕走。",
+      "把大任務切成五分鐘的小塊，會順很多。",
+      "該說不的時候輕輕說不，其實沒那麼可怕。",
+      "今天的電量剩三格，那就做三格的事就好。",
+      "你比自己以為的還要穩重可靠。",
+      "下雨天就帶傘走慢一點，鞋濕了回家再烘。",
+      "不用一次想通整年，先過好今天晚上。",
+      "偶爾偷懶一下，明天反而更有精神。",
+      "把肩膀放下來，你剛才是不是又聳肩了。",
+      "小進步也是進步，記在心裡不要跳過。",
+      "煩躁的時候先關掉兩個不需要的視窗。",
+      "你照顧很多人，記得留一點溫柔給自己。",
+      "沒照計畫走沒關係，順手改一下路線就好。",
+      "能笑出來的瞬間不管多小，都算賺到。",
+      "今天已經收尾得很好了，剩下的交給明天。",
+      "不需要討好每個人，合拍的留在身邊就好。",
+      "不管今天順不順，毛毛都在這裡陪你。"
+    ];
+
+    // localStorage 儲存鍵名
+    const REMINDERS_KEY = "dashboard_reminders_v1";
+    const DIARY_KEY = "gratitude_diary_v1";
+
+    // 取得本地日期物件與常用格式
+    function getTodayInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const weekNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      const dateKey = year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+      const startOfYear = new Date(year, 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      return {
+        now: now,
+        month: month,
+        day: day,
+        weekday: weekNames[now.getDay()],
+        dateKey: dateKey,
+        dayOfYear: dayOfYear
+      };
+    }
+
+    // 安全讀取 localStorage JSON
+    function readJsonStorage(key, fallbackValue) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallbackValue;
+        const parsed = JSON.parse(raw);
+        return parsed !== null ? parsed : fallbackValue;
+      } catch (err) {
+        return fallbackValue;
+      }
+    }
+
+    // 安全寫入 localStorage JSON
+    function writeJsonStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // 1. 顯示日期列
+    function renderDateBar() {
+      const info = getTodayInfo();
+      document.getElementById("dateMain").textContent = info.month + "月" + info.day + "日";
+      document.getElementById("dateWeekday").textContent = info.weekday;
+    }
+
+    // 天氣代碼轉繁體中文說明
+    function describeWeatherCode(code) {
+      if (code === 0) return "晴朗";
+      if (code === 1 || code === 2) return "多雲時晴";
+      if (code === 3) return "陰天";
+      if (code === 45 || code === 48) return "起霧";
+      if (code >= 51 && code <= 57) return "毛毛雨";
+      if (code >= 61 && code <= 67) return "有雨";
+      if (code >= 71 && code <= 77) return "降雪";
+      if (code >= 80 && code <= 82) return "陣雨";
+      if (code >= 95) return "雷雨";
+      return "多雲";
+    }
+
+    // 依溫度與降雨機率產生穿衣建議
+    function buildClothingAdvice(minTemp, maxTemp, rainProb) {
+      const avg = (minTemp + maxTemp) / 2;
+      const spread = maxTemp - minTemp;
+      let clothing = "長袖上衣搭配薄外套剛剛好";
+      if (avg <= 15) {
+        clothing = "林口風偏涼，穿保暖毛衣加防風外套";
+      } else if (avg <= 19) {
+        clothing = "長袖搭針織或防風外套，早晚注意頸部保暖";
+      } else if (avg <= 24) {
+        clothing = "透氣長袖或薄襯衫，隨身帶件薄外套";
+      } else {
+        clothing = "短袖或輕薄上衣，進出冷氣房帶薄外搭";
+      }
+      if (spread >= 7) {
+        clothing += "，溫差較大建議洋蔥式穿法";
+      }
+      if (rainProb >= 50) {
+        clothing += "，鞋子選防滑好走的";
+      }
+      return clothing;
+    }
+
+    // 2. 抓取林口天氣（Open-Meteo 免金鑰 API）
+    async function loadLinkouWeather() {
+      const box = document.getElementById("weatherBox");
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=25.0777&longitude=121.3649&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1";
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, 8000);
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!response.ok) {
+          throw new Error("HTTP error");
+        }
+        const data = await response.json();
+        const daily = data && data.daily;
+        if (!daily || !Array.isArray(daily.temperature_2m_max) || daily.temperature_2m_max.length === 0) {
+          throw new Error("Invalid data");
+        }
+        const maxTemp = Math.round(daily.temperature_2m_max[0]);
+        const minTemp = Math.round(daily.temperature_2m_min[0]);
+        const rainProb = Math.round(daily.precipitation_probability_max[0] || 0);
+        const code = daily.weather_code[0];
+        const statusText = describeWeatherCode(code);
+        const willRainText = rainProb >= 50 ? "會下雨" : (rainProb >= 30 ? "偶有零星雨" : "不太會下");
+        const umbrellaText = rainProb >= 30 ? "要帶傘" : "不用帶傘";
+        const advice = buildClothingAdvice(minTemp, maxTemp, rainProb);
+
+        box.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "weather-grid";
+
+        const items = [
+          { label: statusText, val: minTemp + "至" + maxTemp + "度" },
+          { label: "降雨 " + rainProb + "%", val: willRainText },
+          { label: "出門準備", val: umbrellaText }
+        ];
+
+        items.forEach(function (item) {
+          const pill = document.createElement("div");
+          pill.className = "weather-pill";
+          const lb = document.createElement("span");
+          lb.className = "weather-label";
+          lb.textContent = item.label;
+          const vl = document.createElement("span");
+          vl.className = "weather-val";
+          vl.textContent = item.val;
+          pill.appendChild(lb);
+          pill.appendChild(vl);
+          grid.appendChild(pill);
+        });
+
+        const tip = document.createElement("div");
+        tip.className = "weather-tip";
+        tip.textContent = advice;
+
+        box.appendChild(grid);
+        box.appendChild(tip);
+      } catch (err) {
+        box.innerHTML = "";
+        const fallback = document.createElement("div");
+        fallback.className = "weather-error";
+        fallback.textContent = "天氣暫時抓不到";
+        box.appendChild(fallback);
+      }
+    }
+
+    // 將 HH:MM 轉為當天分鐘數以便排序與比較
+    function toMinutes(timeStr) {
+      const parts = String(timeStr || "00:00").split(":");
+      const h = parseInt(parts[0], 10) || 0;
+      const m = parseInt(parts[1], 10) || 0;
+      return h * 60 + m;
+    }
+
+    // 3. 繪製今日行程（自動排序、過去變淡、下一件標示）
+    function renderSchedule() {
+      const list = document.getElementById("scheduleList");
+      list.innerHTML = "";
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const sorted = TODAY_SCHEDULE.slice().sort(function (a, b) {
+        return toMinutes(a.time) - toMinutes(b.time);
+      });
+
+      if (sorted.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-hint";
+        empty.textContent = "今天暫時沒有安排行程";
+        list.appendChild(empty);
+        return;
+      }
+
+      const nextIndex = sorted.findIndex(function (item) {
+        return toMinutes(item.time) >= nowMinutes;
+      });
+
+      sorted.forEach(function (item, idx) {
+        const li = document.createElement("li");
+        li.className = "schedule-item";
+        const itemMin = toMinutes(item.time);
+        if (itemMin < nowMinutes) {
+          li.classList.add("is-past");
+        } else if (idx === nextIndex) {
+          li.classList.add("is-next");
+        }
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "schedule-time";
+        timeSpan.textContent = item.time;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "schedule-text";
+        textSpan.textContent = item.title;
+
+        if (idx === nextIndex) {
+          const badge = document.createElement("span");
+          badge.className = "next-badge";
+          badge.textContent = "下一件";
+          textSpan.appendChild(badge);
+        }
+
+        li.appendChild(timeSpan);
+        li.appendChild(textSpan);
+        list.appendChild(li);
+      });
+    }
+
+    // 4. 重要提醒（localStorage: dashboard_reminders_v1）
+    let reminders = readJsonStorage(REMINDERS_KEY, []);
+    if (!Array.isArray(reminders)) {
+      reminders = [];
+    }
+
+    function saveAndRenderReminders() {
+      writeJsonStorage(REMINDERS_KEY, reminders);
+      renderReminders();
+    }
+
+    function renderReminders() {
+      const list = document.getElementById("reminderList");
+      list.innerHTML = "";
+
+      if (reminders.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-hint";
+        empty.textContent = "目前沒有待辦提醒";
+        list.appendChild(empty);
+        return;
+      }
+
+      reminders.forEach(function (item) {
+        const li = document.createElement("li");
+        li.className = "reminder-item" + (item.done ? " is-done" : "");
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "reminder-check-btn";
+        checkBtn.setAttribute("aria-pressed", item.done ? "true" : "false");
+
+        const box = document.createElement("span");
+        box.className = "check-box";
+
+        const label = document.createElement("span");
+        label.className = "reminder-label";
+        label.textContent = item.text;
+
+        checkBtn.appendChild(box);
+        checkBtn.appendChild(label);
+        checkBtn.addEventListener("click", function () {
+          item.done = !item.done;
+          saveAndRenderReminders();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "刪除";
+        delBtn.setAttribute("aria-label", "刪除提醒 " + item.text);
+        delBtn.addEventListener("click", function () {
+          reminders = reminders.filter(function (r) {
+            return r.id !== item.id;
+          });
+          saveAndRenderReminders();
+        });
+
+        li.appendChild(checkBtn);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // 5. 感恩日記（localStorage: gratitude_diary_v1）
+    const todayInfo = getTodayInfo();
+    let promptIndex = todayInfo.dayOfYear % GRATITUDE_PROMPTS.length;
+
+    function getDiaryMap() {
+      const data = readJsonStorage(DIARY_KEY, {});
+      return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    }
+
+    function renderDiaryPrompt() {
+      document.getElementById("diaryPrompt").textContent = GRATITUDE_PROMPTS[promptIndex];
+    }
+
+    function loadTodayDiary() {
+      const map = getDiaryMap();
+      const input = document.getElementById("diaryInput");
+      const status = document.getElementById("diarySaveStatus");
+      if (typeof map[todayInfo.dateKey] === "string") {
+        input.value = map[todayInfo.dateKey];
+        status.textContent = "今天已記錄，可直接修改";
+      } else {
+        input.value = "";
+        status.textContent = "";
+      }
+    }
+
+    function renderDiaryHistory() {
+      const panel = document.getElementById("diaryHistory");
+      panel.innerHTML = "";
+      const map = getDiaryMap();
+      const keys = Object.keys(map).sort(function (a, b) {
+        return b.localeCompare(a);
+      });
+
+      if (keys.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-hint";
+        empty.textContent = "還沒有存過的感恩日記";
+        panel.appendChild(empty);
+        return;
+      }
+
+      keys.forEach(function (dateKey) {
+        const entry = document.createElement("div");
+        entry.className = "history-entry";
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "history-date";
+        dateEl.textContent = dateKey;
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "history-body";
+        bodyEl.textContent = map[dateKey];
+
+        entry.appendChild(dateEl);
+        entry.appendChild(bodyEl);
+        panel.appendChild(entry);
+      });
+    }
+
+    // 6. 毛毛的金句
+    let quoteIndex = todayInfo.dayOfYear % MAOMAO_QUOTES.length;
+
+    function renderMaomaoQuote() {
+      document.getElementById("maomaoQuote").textContent = MAOMAO_QUOTES[quoteIndex];
+    }
+
+    // 綁定互動事件與初始化
+    function init() {
+      renderDateBar();
+      loadLinkouWeather();
+      renderSchedule();
+      renderReminders();
+      renderDiaryPrompt();
+      loadTodayDiary();
+      renderMaomaoQuote();
+
+      // 每分鐘更新一次行程高亮狀態
+      setInterval(renderSchedule, 60000);
+
+      document.getElementById("refreshWeatherBtn").addEventListener("click", loadLinkouWeather);
+
+      document.getElementById("reminderForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = document.getElementById("reminderInput");
+        const text = input.value.trim();
+        if (!text) return;
+        reminders.push({
+          id: String(Date.now()) + "-" + String(Math.random()).slice(2, 6),
+          text: text,
+          done: false
+        });
+        input.value = "";
+        saveAndRenderReminders();
+      });
+
+      document.getElementById("nextPromptBtn").addEventListener("click", function () {
+        promptIndex = (promptIndex + 1) % GRATITUDE_PROMPTS.length;
+        renderDiaryPrompt();
+      });
+
+      document.getElementById("saveDiaryBtn").addEventListener("click", function () {
+        const input = document.getElementById("diaryInput");
+        const status = document.getElementById("diarySaveStatus");
+        const text = input.value.trim();
+        const map = getDiaryMap();
+        if (!text) {
+          delete map[todayInfo.dateKey];
+          writeJsonStorage(DIARY_KEY, map);
+          status.textContent = "已清空今天內容";
+        } else {
+          map[todayInfo.dateKey] = text;
+          writeJsonStorage(DIARY_KEY, map);
+          status.textContent = "已儲存";
+        }
+        const historyPanel = document.getElementById("diaryHistory");
+        if (!historyPanel.hidden) {
+          renderDiaryHistory();
+        }
+      });
+
+      document.getElementById("toggleHistoryBtn").addEventListener("click", function () {
+        const panel = document.getElementById("diaryHistory");
+        const btn = document.getElementById("toggleHistoryBtn");
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) {
+          renderDiaryHistory();
+          btn.textContent = "收起紀錄";
+        } else {
+          btn.textContent = "看以前的";
+        }
+      });
+
+      document.getElementById("nextQuoteBtn").addEventListener("click", function () {
+        quoteIndex = (quoteIndex + 1) % MAOMAO_QUOTES.length;
+        renderMaomaoQuote();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
