@@ -598,6 +598,7 @@
     <div class="action-grid">
       <button class="download-btn" id="downloadBtn" type="button">下載賀卡圖片</button>
       <button class="share-btn" id="shareBtn" type="button">分享賀卡</button>
+      <button class="share-btn" id="surpriseBtn" type="button" style="background:#E5B94C;color:#354236;">產生驚喜連結（刮刮樂）</button>
     </div>
     <div class="status-toast" id="statusToast"></div>
     <div class="fallback-box" id="fallbackBox">
@@ -2104,6 +2105,74 @@
     renderColorPalette();
     renderThemeButtons();
     updateMainPreview();
+  </script>
+
+  <div id="scratchOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FBF4E9;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+    <div style="font-size:22px;font-weight:bold;color:#436B46;margin-bottom:6px;">有人送你一張賀卡</div>
+    <div style="color:#354236;margin-bottom:14px;">用手指刮開金色的地方</div>
+    <div style="position:relative;width:min(92vw,420px);aspect-ratio:3/4;">
+      <canvas id="scratchCard" width="1080" height="1440" style="width:100%;height:100%;border-radius:18px;display:block;"></canvas>
+      <canvas id="scratchCover" width="420" height="560" style="position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none;"></canvas>
+      <canvas id="snowCanvas" width="420" height="560" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+    </div>
+    <button id="scratchClose" type="button" style="margin-top:16px;padding:12px 28px;border:none;border-radius:999px;background:#A8C5A0;color:#354236;font-size:16px;font-weight:bold;">我也要做一張</button>
+  </div>
+  <script>
+    (function(){
+      function encodeState(){
+        const st={c:currentCategory,t:currentTemplate.id,bg:currentBg,o:textOverrides,r:customRecipient,s:customSignature,th:currentTheme,cc:catColor,ct:charType,d:showDate,f:blessingFontScale};
+        return btoa(unescape(encodeURIComponent(JSON.stringify(st)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      }
+      function decodeState(code){
+        code=code.replace(/-/g,'+').replace(/_/g,'/');
+        while(code.length%4)code+='=';
+        return JSON.parse(decodeURIComponent(escape(atob(code))));
+      }
+      const btn=document.getElementById('surpriseBtn');
+      if(btn)btn.addEventListener('click',async()=>{
+        const url=location.origin+location.pathname+'#card='+encodeState();
+        try{
+          if(navigator.share){await navigator.share({title:'賀卡設計小站',text:'送你一張驚喜賀卡，刮開看看！',url});return;}
+          throw 0;
+        }catch(e){
+          if(e&&e.name==='AbortError')return;
+          try{await navigator.clipboard.writeText(url);showToast('驚喜連結已複製，貼到 LINE 傳給朋友');}
+          catch(_){prompt('複製這個驚喜連結傳給朋友：',url);}
+        }
+      });
+      const m=location.hash.match(/#card=([A-Za-z0-9\-_]+)/);
+      if(!m)return;
+      let st;try{st=decodeState(m[1]);}catch(e){return;}
+      if(CATEGORIES[st.c]){currentCategory=st.c;const f=CATEGORIES[st.c].find(x=>x.id===st.t);if(f)currentTemplate=f;}
+      currentBg=st.bg||currentTemplate.bg;textOverrides=st.o||{};customRecipient=st.r||'';customSignature=st.s||'';
+      currentTheme=st.th||'none';catColor=st.cc||'orange';charType=st.ct||'boy';showDate=st.d!==false;blessingFontScale=st.f||1;
+      const ov=document.getElementById('scratchOverlay');ov.style.display='flex';
+      const card=document.getElementById('scratchCard');
+      function draw(){renderCard(card,currentTemplate,{bg:currentBg,useInputs:true,overrides:textOverrides,fontScale:blessingFontScale,signature:customSignature,recipient:customRecipient,showDate:showDate,photo:null,themeId:currentTheme});}
+      draw();setTimeout(draw,600);setTimeout(draw,1500);
+      const cover=document.getElementById('scratchCover'),cx=cover.getContext('2d');
+      const grad=cx.createLinearGradient(0,0,420,560);grad.addColorStop(0,'#E5B94C');grad.addColorStop(.5,'#F2D98C');grad.addColorStop(1,'#D9A441');
+      cx.fillStyle=grad;cx.fillRect(0,0,420,560);
+      cx.fillStyle='#7A5A12';cx.font='bold 34px sans-serif';cx.textAlign='center';
+      cx.fillText('刮開有驚喜',210,260);cx.font='20px sans-serif';cx.fillText('用手指在這裡刮一刮',210,300);
+      let scratching=false,cleared=false;
+      function pos(e){const r=cover.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*420/r.width,y:(t.clientY-r.top)*560/r.height};}
+      function scratch(e){if(!scratching)return;e.preventDefault();const p=pos(e);cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(p.x,p.y,42,0,7);cx.fill();check();}
+      function check(){if(cleared)return;const d=cx.getImageData(0,0,420,560).data;let clear=0;for(let i=3;i<d.length;i+=40){if(d[i]<10)clear++;}if(clear/(d.length/40)>0.45){cleared=true;cover.style.transition='opacity .6s';cover.style.opacity='0';setTimeout(()=>cover.remove(),650);snow();}}
+      cover.addEventListener('touchstart',e=>{scratching=true;scratch(e);},{passive:false});
+      cover.addEventListener('touchmove',scratch,{passive:false});
+      cover.addEventListener('touchend',()=>scratching=false);
+      cover.addEventListener('mousedown',e=>{scratching=true;scratch(e);});
+      cover.addEventListener('mousemove',scratch);
+      cover.addEventListener('mouseup',()=>scratching=false);
+      function snow(){
+        const c=document.getElementById('snowCanvas'),g=c.getContext('2d');
+        const flakes=Array.from({length:90},()=>({x:Math.random()*420,y:Math.random()*-560,r:2+Math.random()*4,v:1+Math.random()*2.2,c:['#fff','#E8A0B4','#A8C5A0','#E5B94C'][Math.floor(Math.random()*4)]}));
+        const start=Date.now();
+        (function anim(){g.clearRect(0,0,420,560);flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/30);if(f.y>565){f.y=-5;f.x=Math.random()*420;}g.fillStyle=f.c;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});if(Date.now()-start<9000)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
+      }
+      document.getElementById('scratchClose').addEventListener('click',()=>{history.replaceState(null,'',location.pathname);ov.style.display='none';location.reload();});
+    })();
   </script>
 </body>
 </html>
