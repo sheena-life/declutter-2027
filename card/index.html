@@ -1714,13 +1714,13 @@
         const img = themeImageCache[variantKey];
         if (img && img.complete && img.naturalWidth) {
           const h = 82; const w = h * img.naturalWidth / img.naturalHeight;
-          const cx = 30 + w / 2, cy = BASE_H - h / 2 - 30, r = Math.max(w, h) / 2 + 7;
+          const cx = 38 + w / 2, cy = BASE_H - h / 2 - 38, r = Math.max(w, h) / 2 + 7;
           ctx.save();
           ctx.fillStyle = "#FBF4E9";
           ctx.shadowColor = "rgba(53,66,54,0.18)"; ctx.shadowBlur = 6;
           ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
-          ctx.drawImage(img, 30, BASE_H - h - 30, w, h);
+          ctx.drawImage(img, 38, BASE_H - h - 38, w, h);
         }
       } else if (themeId === "original") {
         drawOriginalCharacter(ctx, tx, ty, charType);
@@ -1845,7 +1845,7 @@
         }
 
         if (tpl.decorImg && decorCache[tpl.decorImg] && decorCache[tpl.decorImg].complete) {
-          if (!tpl._decorDrawn) { tpl._decorDrawn = true; const im = decorCache[tpl.decorImg]; const dh = 196, dw = dh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.fillStyle = "#FBF4E9"; ctx.shadowColor = "rgba(53,66,54,0.20)"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(180, 305, 96, 0, Math.PI*2); ctx.fill(); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.arc(180, 305, 96, 0, Math.PI*2); ctx.clip(); ctx.drawImage(im, 180-dw/2, 305-dh/2, dw, dh); ctx.restore(); }
+          if (!tpl._decorDrawn) { tpl._decorDrawn = true; const im = decorCache[tpl.decorImg]; const dh = 235, dw = dh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.fillStyle = "#FBF4E9"; ctx.shadowColor = "rgba(53,66,54,0.20)"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(180, 305, 96, 0, Math.PI*2); ctx.fill(); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.arc(180, 305, 96, 0, Math.PI*2); ctx.clip(); ctx.drawImage(im, 180-dw/2, 305-dh/2, dw, dh); ctx.restore(); }
         } else if (el.shape === "tree") {
           drawTree(ctx, sx, sy, sw, sh, shapeColor);
         } else if (el.shape === "gift") {
@@ -1882,11 +1882,12 @@
         }
 
         let drawY = el.y;
+        if (tpl.decorImg && !hasPhoto) drawY = currentIdx === 0 ? 72 : (currentIdx === 1 ? 118 : 430);
         if (hasPhoto) drawY = currentIdx === 0 ? 72 : (currentIdx === 1 ? 118 : 398 + (currentIdx - 2) * 34);
         drawAutoFittedMultilineText(
           ctx,
           content,
-          hasPhoto ? 180 : el.x,
+          (hasPhoto || tpl.decorImg) ? 180 : el.x,
           drawY,
           fontSize,
           el.bold,
@@ -1923,12 +1924,12 @@
         if (sig && dateStr) {
           ctx.fillText(sig, BASE_W - 24, BASE_H - 44, BASE_W - 120);
           ctx.globalAlpha = 0.85;
-          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 27, BASE_W - 120);
+          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 34, BASE_W - 120);
         } else if (sig) {
-          ctx.fillText(sig, BASE_W - 24, BASE_H - 24, BASE_W - 120);
+          ctx.fillText(sig, BASE_W - 24, BASE_H - 34, BASE_W - 120);
         } else if (dateStr) {
           ctx.globalAlpha = 0.85;
-          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 24, BASE_W - 120);
+          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 34, BASE_W - 120);
         }
         ctx.restore();
       }
