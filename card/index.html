@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>賀卡設計小站</title>
+  <style>
+    :root {
+      --bg-page: #FBF4E9;
+      --bg-card: #FFFDF9;
+      --primary: #A8C5A0;
+      --primary-dark: #436B46;
+      --accent-pink: #E8A0B4;
+      --text-main: #354236;
+      --text-muted: #677768;
+      --border-soft: #E5DDD0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(67, 107, 70, 0.05);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      background: #FFFDF9;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFDF9;
+      border-color: var(--primary);
+    }
+
+    .template-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      margin-top: 8px;
+      scrollbar-width: none;
+    }
+
+    .template-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tpl-card {
+      flex: 0 0 108px;
+      background: #FBF4E9;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tpl-card.active {
+      border-color: var(--primary-dark);
+      background: #F1F6EE;
+    }
+
+    .tpl-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      display: block;
+      background: #FFFDF9;
+      margin-bottom: 6px;
+    }
+
+    .tpl-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    #cardCanvas {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 3 / 4;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 6px 18px rgba(53, 66, 54, 0.08);
+      display: block;
+      background: #FBF4E9;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(53, 66, 54, 0.18);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .color-dot.active {
+      transform: scale(1.08);
+      border: 3px solid var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(168, 197, 160, 0.45);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFDF9;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #FFFDF9;
+      border-color: var(--primary);
+    }
+
+    .sub-theme-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .sub-theme-row.show {
+      display: flex;
+    }
+
+    .sub-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .soft-btn {
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary-dark);
+      background: #F1F6EE;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .soft-btn.danger {
+      border-color: var(--accent-pink);
+      background: #FDF2F5;
+      color: #9E4761;
+    }
+
+    .mini-action-btn {
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-pink);
+      background: #FDF2F5;
+      color: #9E4761;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-action-btn:active,
+    .soft-btn:active,
+    .chip-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--primary);
+    }
+
+    .seg-btn {
+      min-width: 42px;
+      min-height: 34px;
+      border: none;
+      background: #FFFDF9;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1px solid var(--primary);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #FFFDF9;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 5px;
+    }
+
+    .field-header label {
+      margin-bottom: 0;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFDF9;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input {
+      height: 44px;
+    }
+
+    .field textarea {
+      min-height: 68px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary-dark);
+    }
+
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px dashed var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-switch input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .download-btn,
+    .share-btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .download-btn {
+      background: var(--primary-dark);
+      color: #FFFDF9;
+      box-shadow: 0 6px 14px rgba(67, 107, 70, 0.22);
+    }
+
+    .share-btn {
+      background: var(--accent-pink);
+      color: #FFFDF9;
+      box-shadow: 0 6px 14px rgba(232, 160, 180, 0.28);
+    }
+
+    .download-btn:active,
+    .share-btn:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F1F6EE;
+      border: 1px solid var(--primary);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .fallback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      text-align: center;
+      display: none;
+    }
+
+    .fallback-box p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .fallback-box img {
+      width: 100%;
+      max-width: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .privacy-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>賀卡設計小站</h1>
+      <p>選模板、改文字、下載賀卡</p>
+    </header>
+
+    <section class="panel">
+      <div class="section-title">選擇分類與模板</div>
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="template-strip" id="templateStrip"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <span>即時賀卡預覽</span>
+        <span class="section-sub">輸出 1080×1440 高畫質</span>
+      </div>
+      <div class="preview-wrap">
+        <canvas id="cardCanvas" width="1080" height="1440"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">選擇賀卡底色</div>
+      <div class="color-row" id="colorPalette"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <span>可愛主題插畫</span>
+        <span class="section-sub">點綴角落不擋文字</span>
+      </div>
+      <div class="chip-row" id="themeButtons"></div>
+      <div class="sub-theme-row" id="catColorRow">
+        <span class="sub-label">貓咪毛色：</span>
+        <button type="button" class="chip-btn active" data-cat-color="orange">橘貓</button>
+        <button type="button" class="chip-btn" data-cat-color="white">白貓</button>
+        <button type="button" class="chip-btn" data-cat-color="gray">灰貓</button>
+      </div>
+      <div class="sub-theme-row" id="charTypeRow">
+        <span class="sub-label">角色款式：</span>
+        <button type="button" class="chip-btn active" data-char-type="boy">圓臉小男孩</button>
+        <button type="button" class="chip-btn" data-char-type="girl">蝴蝶結小女孩</button>
+        <button type="button" class="chip-btn" data-char-type="bowcat">蝴蝶結白貓</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <span>加入自己的照片</span>
+        <span class="section-sub">僅在本機裁切合成</span>
+      </div>
+      <div class="photo-actions">
+        <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+        <button type="button" class="soft-btn" id="addPhotoBtn">加入照片</button>
+        <button type="button" class="soft-btn danger" id="removePhotoBtn" style="display:none;">移除照片</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <span>編輯賀卡文字</span>
+        <button type="button" class="mini-action-btn" id="randomBlessingBtn">換一句祝福</button>
+      </div>
+      <div id="dynamicFields"></div>
+
+      <div class="control-bar">
+        <span class="control-label">祝福文字大小</span>
+        <div class="seg-group" id="fontSizeGroup">
+          <button type="button" class="seg-btn" data-scale="0.85">小</button>
+          <button type="button" class="seg-btn active" data-scale="1">中</button>
+          <button type="button" class="seg-btn" data-scale="1.2">大</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 12px;">
+        <label for="inputSignature">署名</label>
+        <input id="inputSignature" type="text" maxlength="28" placeholder="例如：好友 小綠 敬賀" />
+      </div>
+
+      <div class="control-bar">
+        <span class="control-label" id="datePreviewLabel">右下角今天日期</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="showDateToggle" checked />
+          <span>顯示日期</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="action-grid">
+      <button class="download-btn" id="downloadBtn" type="button">下載賀卡圖片</button>
+      <button class="share-btn" id="shareBtn" type="button">分享賀卡</button>
+    </div>
+    <div class="status-toast" id="statusToast"></div>
+    <div class="fallback-box" id="fallbackBox">
+      <p>請長按下方圖片選擇「儲存影像」或傳送給好友</p>
+      <img id="fallbackImg" alt="賀卡預覽圖" />
+    </div>
+    <div class="privacy-note">所有製作皆在手機本機完成，不上傳任何資料</div>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      "聖誕賀卡": [
+        {
+          "id": "001",
+          "title": "雪夜聖誕",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "snow",
+          "elements": [
+            { "name": "英文主標", "type": "text", "text": "MERRY CHRISTMAS", "x": 180, "y": 58, "size": 24, "color": "#436B46", "bold": true },
+            { "name": "中文祝福", "type": "text", "text": "聖誕快樂", "x": 180, "y": 106, "size": 30, "color": "#436B46", "bold": true },
+            { "name": "副標問候", "type": "text", "text": "平安喜樂，幸福滿滿", "x": 180, "y": 152, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "金色聖誕樹", "type": "shape", "shape": "tree", "x": 255, "y": 318, "w": 92, "h": 132, "color": "#A8C5A0" },
+            { "name": "禮物盒", "type": "shape", "shape": "gift", "x": 122, "y": 332, "w": 86, "h": 86, "color": "#E8A0B4" },
+            { "name": "底部祝詞", "type": "text", "text": "願聖誕星光照亮你的夢想", "x": 180, "y": 438, "size": 14, "color": "#436B46", "bold": false }
+          ]
+        },
+        {
+          "id": "002",
+          "title": "極光森林",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "snow",
+          "elements": [
+            { "name": "主標題", "type": "text", "text": "冬日暖心祝福", "x": 180, "y": 72, "size": 28, "color": "#436B46", "bold": true },
+            { "name": "副標題", "type": "text", "text": "願每個日常都溫柔閃亮", "x": 180, "y": 122, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "星星徽章", "type": "shape", "shape": "star", "x": 180, "y": 192, "w": 46, "h": 46, "color": "#E5B94C" },
+            { "name": "聖誕樹", "type": "shape", "shape": "tree", "x": 180, "y": 315, "w": 112, "h": 150, "color": "#A8C5A0" }
+          ]
+        },
+        {
+          "id": "003",
+          "title": "暖心禮讚",
+          "bg": "#FBF4E9",
+          "accent": "#E8A0B4",
+          "decor": "snow",
+          "elements": [
+            { "name": "節慶主標", "type": "text", "text": "溫馨聖誕夜", "x": 180, "y": 76, "size": 30, "color": "#436B46", "bold": true },
+            { "name": "暖心祝福", "type": "text", "text": "把最溫暖的祝福送給最珍貴的你", "x": 180, "y": 130, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "星光點綴", "type": "shape", "shape": "star", "x": 115, "y": 295, "w": 56, "h": 56, "color": "#E5B94C" },
+            { "name": "聖誕禮盒", "type": "shape", "shape": "gift", "x": 225, "y": 322, "w": 96, "h": 96, "color": "#A8C5A0" }
+          ]
+        }
+      ],
+      "新年快樂": [
+        {
+          "id": "101",
+          "title": "晨曦迎新",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "confetti",
+          "elements": [
+            { "name": "新年主標", "type": "text", "text": "新年快樂", "x": 180, "y": 82, "size": 32, "color": "#436B46", "bold": true },
+            { "name": "年度期許", "type": "text", "text": "順心如意，步步高升", "x": 180, "y": 136, "size": 17, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "慶典禮物", "type": "shape", "shape": "gift", "x": 180, "y": 310, "w": 102, "h": 102, "color": "#E8A0B4" }
+          ]
+        },
+        {
+          "id": "102",
+          "title": "星光賀歲",
+          "bg": "#FBF4E9",
+          "accent": "#E8A0B4",
+          "decor": "confetti",
+          "elements": [
+            { "name": "英文賀歲", "type": "text", "text": "HAPPY NEW YEAR", "x": 180, "y": 68, "size": 22, "color": "#436B46", "bold": true },
+            { "name": "中文賀詞", "type": "text", "text": "萬事勝意，平安健康", "x": 180, "y": 122, "size": 20, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "幸運之星", "type": "shape", "shape": "star", "x": 180, "y": 298, "w": 96, "h": 96, "color": "#E5B94C" }
+          ]
+        },
+        {
+          "id": "103",
+          "title": "春意滿盈",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "confetti",
+          "elements": [
+            { "name": "新春主標", "type": "text", "text": "新春大吉", "x": 180, "y": 78, "size": 32, "color": "#436B46", "bold": true },
+            { "name": "新春祝福", "type": "text", "text": "新的一年好運連連，天天開心", "x": 180, "y": 134, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "喜氣禮盒", "type": "shape", "shape": "gift", "x": 135, "y": 322, "w": 84, "h": 84, "color": "#A8C5A0" },
+            { "name": "閃耀星芒", "type": "shape", "shape": "star", "x": 245, "y": 308, "w": 64, "h": 64, "color": "#E5B94C" }
+          ]
+        }
+      ],
+      "生日祝福": [
+        {
+          "id": "201",
+          "title": "質感派對",
+          "bg": "#FBF4E9",
+          "accent": "#E8A0B4",
+          "decor": "confetti",
+          "elements": [
+            { "name": "生日主標", "type": "text", "text": "HAPPY BIRTHDAY", "x": 180, "y": 72, "size": 24, "color": "#436B46", "bold": true },
+            { "name": "中文祝福", "type": "text", "text": "生日快樂，心想事成", "x": 180, "y": 122, "size": 22, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "星芒裝飾", "type": "shape", "shape": "star", "x": 180, "y": 295, "w": 92, "h": 92, "color": "#E5B94C" }
+          ]
+        },
+        {
+          "id": "202",
+          "title": "甜蜜驚喜",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "confetti",
+          "elements": [
+            { "name": "生日主標", "type": "text", "text": "生日快樂", "x": 180, "y": 82, "size": 32, "color": "#436B46", "bold": true },
+            { "name": "生日願望", "type": "text", "text": "願你眼裡有光，歲歲常歡愉", "x": 180, "y": 136, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "生日禮物", "type": "shape", "shape": "gift", "x": 180, "y": 310, "w": 100, "h": 100, "color": "#E8A0B4" }
+          ]
+        },
+        {
+          "id": "203",
+          "title": "閃耀時刻",
+          "bg": "#FBF4E9",
+          "accent": "#E8A0B4",
+          "decor": "dots",
+          "elements": [
+            { "name": "祝福主標", "type": "text", "text": "祝你生日快樂", "x": 180, "y": 78, "size": 28, "color": "#436B46", "bold": true },
+            { "name": "暖心祝詞", "type": "text", "text": "所有的美好都如期而至", "x": 180, "y": 130, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "祝福星徽", "type": "shape", "shape": "star", "x": 130, "y": 298, "w": 68, "h": 68, "color": "#E5B94C" },
+            { "name": "驚喜禮盒", "type": "shape", "shape": "gift", "x": 236, "y": 318, "w": 84, "h": 84, "color": "#A8C5A0" }
+          ]
+        }
+      ],
+      "感謝問候": [
+        {
+          "id": "301",
+          "title": "靜謐致謝",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "dots",
+          "elements": [
+            { "name": "感謝主標", "type": "text", "text": "感謝有你", "x": 180, "y": 86, "size": 32, "color": "#436B46", "bold": true },
+            { "name": "致謝內文", "type": "text", "text": "謝謝一路以來的陪伴與支持", "x": 180, "y": 140, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "心意禮盒", "type": "shape", "shape": "gift", "x": 180, "y": 310, "w": 92, "h": 92, "color": "#A8C5A0" }
+          ]
+        },
+        {
+          "id": "302",
+          "title": "暖陽問候",
+          "bg": "#FBF4E9",
+          "accent": "#E8A0B4",
+          "decor": "dots",
+          "elements": [
+            { "name": "問候主標", "type": "text", "text": "誠摯謝謝你", "x": 180, "y": 82, "size": 30, "color": "#436B46", "bold": true },
+            { "name": "暖心內文", "type": "text", "text": "因為有你的幫忙，一切變得更美好", "x": 180, "y": 136, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "閃耀星光", "type": "shape", "shape": "star", "x": 180, "y": 302, "w": 88, "h": 88, "color": "#E5B94C" }
+          ]
+        },
+        {
+          "id": "303",
+          "title": "日常美好",
+          "bg": "#FBF4E9",
+          "accent": "#A8C5A0",
+          "decor": "dots",
+          "elements": [
+            { "name": "英文致謝", "type": "text", "text": "THANK YOU", "x": 180, "y": 72, "size": 26, "color": "#436B46", "bold": true },
+            { "name": "問候祝福", "type": "text", "text": "願你每天都有好心情與好風景", "x": 180, "y": 126, "size": 16, "color": "#354236", "bold": false, "role": "blessing" },
+            { "name": "心意小禮", "type": "shape", "shape": "gift", "x": 180, "y": 312, "w": 90, "h": 90, "color": "#E8A0B4" }
+          ]
+        }
+      ]
+    };
+
+    const BG_COLORS = [
+      { name: "奶油米白", value: "#FBF4E9" },
+      { name: "抹茶奶綠", value: "#A8C5A0" },
+      { name: "粉紅", value: "#E8A0B4" },
+      { name: "淺藍", value: "#C8DFEC" },
+      { name: "深藍", value: "#2E4A62" }
+    ];
+
+    const BLESSING_QUOTES = [
+      "願你每天都被溫柔與好運包圍",
+      "平安喜樂，所有美好都如期而至",
+      "願你眼裡有星光，心中有暖陽",
+      "謝謝一路相伴，願我們都閃閃發亮",
+      "願日子清澈溫暖，萬事順心如意",
+      "把滿滿的祝福送給最珍貴的你",
+      "願你自由自在，永遠保持熱愛與微笑",
+      "健康平安就是最棒的禮物，天天開心",
+      "願你的每個努力都開出溫柔的花",
+      "歲月靜好，願幸福常伴你左右",
+      "無論晴天雨天，都有好心情相隨",
+      "願新的一天帶給你滿滿能量與驚喜",
+      "心想事成，好運連連，每天都比昨天更美好",
+      "願微風與陽光都為你帶來好消息"
+    ];
+
+    const THEME_LIST = [
+      { id: "none", label: "無主題" },
+      { id: "shiba", label: "柴犬" },
+      { id: "corgi", label: "柯基犬" },
+      { id: "poodle", label: "大貴賓" },
+      { id: "cat", label: "貓咪" },
+      { id: "original", label: "原創可愛角色" }
+    ];
+
+    const BASE_W = 360;
+    const BASE_H = 480;
+
+    let currentCategory = Object.keys(CATEGORIES)[0];
+    let currentTemplate = CATEGORIES[currentCategory][0];
+    let currentBg = currentTemplate.bg;
+    let textOverrides = {};
+    let blessingFieldIdx = 1;
+    let blessingFontScale = 1;
+    let customSignature = "";
+    let showDate = true;
+    let uploadedPhoto = null;
+    let currentTheme = "none";
+    let catColor = "orange";
+    let charType = "boy";
+    let lastQuoteIdx = -1;
+
+    const categoryTabsEl = document.getElementById("categoryTabs");
+    const templateStripEl = document.getElementById("templateStrip");
+    const colorPaletteEl = document.getElementById("colorPalette");
+    const themeButtonsEl = document.getElementById("themeButtons");
+    const catColorRowEl = document.getElementById("catColorRow");
+    const charTypeRowEl = document.getElementById("charTypeRow");
+    const dynamicFieldsEl = document.getElementById("dynamicFields");
+    const cardCanvas = document.getElementById("cardCanvas");
+    const inputSignature = document.getElementById("inputSignature");
+    const showDateToggle = document.getElementById("showDateToggle");
+    const datePreviewLabel = document.getElementById("datePreviewLabel");
+    const randomBlessingBtn = document.getElementById("randomBlessingBtn");
+    const fontSizeGroup = document.getElementById("fontSizeGroup");
+    const photoInput = document.getElementById("photoInput");
+    const addPhotoBtn = document.getElementById("addPhotoBtn");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const statusToast = document.getElementById("statusToast");
+    const fallbackBox = document.getElementById("fallbackBox");
+    const fallbackImg = document.getElementById("fallbackImg");
+
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}.${m}.${d}`;
+    }
+
+    datePreviewLabel.textContent = `右下角日期（${getTodayString()}）`;
+
+    function isDarkColor(hex) {
+      const c = hex.replace("#", "");
+      const r = parseInt(c.substring(0, 2), 16);
+      const g = parseInt(c.substring(2, 4), 16);
+      const b = parseInt(c.substring(4, 6), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 < 135;
+    }
+
+    function adaptColorForBg(color, bgHex) {
+      if (!isDarkColor(bgHex)) return color;
+      if (color.toUpperCase() === "#354236" || color.toUpperCase() === "#436B46") {
+        return "#FBF4E9";
+      }
+      return color;
+    }
+
+    function drawTree(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      const trunkW = w * 0.22;
+      const trunkH = h * 0.16;
+      ctx.fillStyle = "#8C6D53";
+      ctx.beginPath();
+      ctx.roundRect(cx - trunkW / 2, cy + h / 2 - trunkH, trunkW, trunkH, 4);
+      ctx.fill();
+
+      const bodyH = h - trunkH * 0.85;
+      const topY = cy - h / 2;
+      const tiers = 3;
+      ctx.fillStyle = color;
+
+      for (let i = 0; i < tiers; i++) {
+        const tierTop = topY + (bodyH * 0.22 * i);
+        const tierBottom = topY + bodyH * (0.45 + 0.275 * i);
+        const tierHalfW = (w * 0.5) * (0.58 + 0.21 * i);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, tierTop);
+        ctx.lineTo(cx + tierHalfW, tierBottom);
+        ctx.lineTo(cx - tierHalfW, tierBottom);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      drawStar(ctx, cx, topY - 2, w * 0.22, w * 0.22, "#E5B94C");
+
+      const ornaments = [
+        { dx: -0.14, dy: -0.12, c: "#E8A0B4" },
+        { dx: 0.16, dy: 0.04, c: "#FFFDF9" },
+        { dx: -0.2, dy: 0.18, c: "#E5B94C" },
+        { dx: 0.18, dy: 0.24, c: "#E8A0B4" }
+      ];
+      ornaments.forEach(o => {
+        ctx.fillStyle = o.c;
+        ctx.beginPath();
+        ctx.arc(cx + w * o.dx, cy + h * o.dy, Math.max(3, w * 0.045), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function drawGift(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      const left = cx - w / 2;
+      const top = cy - h / 2 + h * 0.12;
+      const boxH = h * 0.88;
+      const lidH = boxH * 0.24;
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(left + w * 0.04, top + lidH * 0.85, w * 0.92, boxH - lidH * 0.85, 8);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(left, top, w, lidH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 253, 249, 0.22)";
+      ctx.beginPath();
+      ctx.roundRect(left, top, w, lidH, 6);
+      ctx.fill();
+
+      const ribbonW = w * 0.16;
+      ctx.fillStyle = "#FFFDF9";
+      ctx.fillRect(cx - ribbonW / 2, top, ribbonW, boxH);
+      ctx.fillRect(left + w * 0.04, top + boxH * 0.48, w * 0.92, ribbonW * 0.85);
+
+      ctx.strokeStyle = "#E5B94C";
+      ctx.lineWidth = Math.max(2.5, w * 0.045);
+      ctx.beginPath();
+      ctx.ellipse(cx - w * 0.14, top - h * 0.03, w * 0.14, h * 0.08, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx + w * 0.14, top - h * 0.03, w * 0.14, h * 0.08, 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#E5B94C";
+      ctx.beginPath();
+      ctx.arc(cx, top, w * 0.065, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawStar(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      const outerR = Math.min(w, h) / 2;
+      const innerR = outerR * 0.46;
+      const spikes = 5;
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowflake(ctx, cx, cy, r, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const angle = (Math.PI / 3) * i;
+        const dx = Math.cos(angle) * r;
+        const dy = Math.sin(angle) * r;
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawThemeDecoration(ctx, tpl, bgHex) {
+      ctx.save();
+      const accentColor = tpl.accent;
+      const dark = isDarkColor(bgHex);
+      const dots = [
+        { x: 34, y: 36, r: 4, c: accentColor },
+        { x: 52, y: 26, r: 2.5, c: "#E8A0B4" },
+        { x: 326, y: 38, r: 4, c: "#E8A0B4" },
+        { x: 308, y: 26, r: 2.5, c: accentColor },
+        { x: 30, y: 225, r: 3, c: "#E5B94C" },
+        { x: 332, y: 235, r: 3.5, c: accentColor },
+        { x: 42, y: 420, r: 3.5, c: accentColor },
+        { x: 318, y: 416, r: 4, c: "#E8A0B4" },
+        { x: 64, y: 185, r: 2.5, c: "#E8A0B4" },
+        { x: 296, y: 180, r: 2.5, c: "#E5B94C" }
+      ];
+
+      dots.forEach(d => {
+        ctx.fillStyle = d.c === bgHex ? "#FFFDF9" : d.c;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (tpl.decor === "snow") {
+        const snowColor = dark ? "rgba(255, 253, 249, 0.7)" : (bgHex === "#FBF4E9" ? "#A8C5A0" : "#FFFDF9");
+        ctx.globalAlpha = 0.65;
+        drawSnowflake(ctx, 46, 86, 7, snowColor);
+        drawSnowflake(ctx, 314, 92, 6, snowColor);
+        drawSnowflake(ctx, 48, 286, 8, snowColor);
+        drawSnowflake(ctx, 312, 274, 7, snowColor);
+      } else if (tpl.decor === "confetti") {
+        const ribbons = [
+          { x: 44, y: 74, w: 10, h: 4, rot: 0.4, c: "#E8A0B4" },
+          { x: 316, y: 78, w: 10, h: 4, rot: -0.5, c: "#E5B94C" },
+          { x: 48, y: 268, w: 9, h: 4, rot: -0.3, c: "#A8C5A0" },
+          { x: 312, y: 280, w: 10, h: 4, rot: 0.6, c: "#E8A0B4" }
+        ];
+        ctx.globalAlpha = 0.8;
+        ribbons.forEach(rb => {
+          ctx.save();
+          ctx.translate(rb.x, rb.y);
+          ctx.rotate(rb.rot);
+          ctx.fillStyle = rb.c === bgHex ? "#FFFDF9" : rb.c;
+          ctx.beginPath();
+          ctx.roundRect(-rb.w / 2, -rb.h / 2, rb.w, rb.h, 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawShiba(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 捲尾巴
+      ctx.strokeStyle = "#D68A3E";
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(24, 14, 9, -0.3, Math.PI * 1.45);
+      ctx.stroke();
+
+      // 身體
+      ctx.fillStyle = "#E29848";
+      ctx.beginPath();
+      ctx.ellipse(2, 16, 20, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 胸口白毛
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.ellipse(-6, 17, 10, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 三角耳
+      ctx.fillStyle = "#D68A3E";
+      ctx.beginPath();
+      ctx.moveTo(-22, -12);
+      ctx.lineTo(-16, -32);
+      ctx.lineTo(-6, -16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(2, -16);
+      ctx.lineTo(12, -32);
+      ctx.lineTo(18, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // 內耳
+      ctx.fillStyle = "#F4C2B8";
+      ctx.beginPath();
+      ctx.moveTo(-19, -14);
+      ctx.lineTo(-15, -26);
+      ctx.lineTo(-9, -16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(5, -16);
+      ctx.lineTo(11, -26);
+      ctx.lineTo(15, -14);
+      ctx.closePath();
+      ctx.fill();
+
+      // 圓臉
+      ctx.fillStyle = "#E29848";
+      ctx.beginPath();
+      ctx.arc(-2, -2, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 臉頰白毛
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.ellipse(-2, 4, 18, 13, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-11, 3, 8, 0, Math.PI * 2);
+      ctx.arc(7, 3, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 豆豆眉
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.arc(-10, -10, 2.6, 0, Math.PI * 2);
+      ctx.arc(6, -10, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼睛與鼻子
+      ctx.fillStyle = "#354236";
+      ctx.beginPath();
+      ctx.arc(-10, -4, 2.5, 0, Math.PI * 2);
+      ctx.arc(6, -4, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(-2, 2, 3.2, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 微笑嘴巴
+      ctx.strokeStyle = "#354236";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-4.5, 4.5, 2.5, 0, Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0.5, 4.5, 2.5, 0, Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCorgi(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 圓屁股與身體（側身回眸姿態，展現圓屁股與短腿）
+      ctx.fillStyle = "#E5984B";
+      ctx.beginPath();
+      ctx.ellipse(8, 12, 22, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 圓屁股愛心白紋
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.arc(23, 11, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 短腿
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.roundRect(-8, 22, 7, 10, 3);
+      ctx.roundRect(14, 22, 7, 10, 3);
+      ctx.fill();
+
+      // 大耳朵
+      ctx.fillStyle = "#D88538";
+      ctx.beginPath();
+      ctx.ellipse(-20, -21, 7, 14, -0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(2, -21, 7, 14, 0.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#F6C8BC";
+      ctx.beginPath();
+      ctx.ellipse(-19, -20, 3.8, 9, -0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(1, -20, 3.8, 9, 0.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 圓頭
+      ctx.fillStyle = "#E5984B";
+      ctx.beginPath();
+      ctx.arc(-9, -4, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 臉部白條與嘴套
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.roundRect(-12, -16, 6, 15, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-9, 4, 12, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼睛與鼻子
+      ctx.fillStyle = "#354236";
+      ctx.beginPath();
+      ctx.arc(-16, -5, 2.4, 0, Math.PI * 2);
+      ctx.arc(-2, -5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(-9, 1, 3, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 腮紅
+      ctx.fillStyle = "rgba(232, 160, 180, 0.65)";
+      ctx.beginPath();
+      ctx.arc(-18, 1, 3, 0, Math.PI * 2);
+      ctx.arc(0, 1, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPoodle(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 奶油色蓬鬆身體
+      ctx.fillStyle = "#F3E2C7";
+      const bodyPuffs = [
+        { dx: 0, dy: 16, r: 14 },
+        { dx: -11, dy: 18, r: 10 },
+        { dx: 11, dy: 18, r: 10 },
+        { dx: 20, dy: 14, r: 6 }
+      ];
+      bodyPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.dx, p.dy, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 長耳朵（蓬鬆雲朵感）
+      ctx.fillStyle = "#E6CEAA";
+      const earPuffs = [
+        { dx: -21, dy: -6, r: 8 },
+        { dx: -23, dy: 3, r: 8 },
+        { dx: -20, dy: 11, r: 7 },
+        { dx: 21, dy: -6, r: 8 },
+        { dx: 23, dy: 3, r: 8 },
+        { dx: 20, dy: 11, r: 7 }
+      ];
+      earPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.dx, p.dy, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 頭頂蓬鬆捲毛
+      ctx.fillStyle = "#F3E2C7";
+      const headPuffs = [
+        { dx: 0, dy: -2, r: 18 },
+        { dx: -11, dy: -16, r: 8 },
+        { dx: 0, dy: -19, r: 9 },
+        { dx: 11, dy: -16, r: 8 }
+      ];
+      headPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.dx, p.dy, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 眼睛與棕色小鼻
+      ctx.fillStyle = "#354236";
+      ctx.beginPath();
+      ctx.arc(-7, -3, 2.4, 0, Math.PI * 2);
+      ctx.arc(7, -3, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#7B563E";
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 3.2, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#7B563E";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 5, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // 粉紅小領結
+      ctx.fillStyle = "#E8A0B4";
+      ctx.beginPath();
+      ctx.moveTo(0, 14);
+      ctx.lineTo(-7, 10);
+      ctx.lineTo(-7, 18);
+      ctx.closePath();
+      ctx.moveTo(0, 14);
+      ctx.lineTo(7, 10);
+      ctx.lineTo(7, 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawCat(ctx, x, y, variant) {
+      const palette = {
+        orange: { body: "#EFA35B", stripe: "#D17B32", earIn: "#F5C2B8" },
+        white: { body: "#FFFDF9", stripe: "#E6DFD5", earIn: "#F5C2B8" },
+        gray: { body: "#9AA5AB", stripe: "#748087", earIn: "#E8B7C2" }
+      }[variant] || { body: "#EFA35B", stripe: "#D17B32", earIn: "#F5C2B8" };
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 尾巴
+      ctx.strokeStyle = palette.body;
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(16, 22);
+      ctx.quadraticCurveTo(32, 16, 28, 2);
+      ctx.stroke();
+
+      // 身體
+      ctx.fillStyle = palette.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 17, 17, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 三角耳
+      ctx.beginPath();
+      ctx.moveTo(-19, -11);
+      ctx.lineTo(-14, -30);
+      ctx.lineTo(-4, -17);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(4, -17);
+      ctx.lineTo(14, -30);
+      ctx.lineTo(19, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // 內耳
+      ctx.fillStyle = palette.earIn;
+      ctx.beginPath();
+      ctx.moveTo(-16, -13);
+      ctx.lineTo(-13, -24);
+      ctx.lineTo(-7, -17);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(7, -17);
+      ctx.lineTo(13, -24);
+      ctx.lineTo(16, -13);
+      ctx.closePath();
+      ctx.fill();
+
+      // 圓臉
+      ctx.fillStyle = palette.body;
+      ctx.beginPath();
+      ctx.arc(0, -2, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (variant === "white") {
+        ctx.strokeStyle = "#DED6C8";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // 額頭虎斑
+      if (variant !== "white") {
+        ctx.strokeStyle = palette.stripe;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-4, -18);
+        ctx.lineTo(-4, -13);
+        ctx.moveTo(0, -19);
+        ctx.lineTo(0, -13);
+        ctx.moveTo(4, -18);
+        ctx.lineTo(4, -13);
+        ctx.stroke();
+      }
+
+      // 眼睛與粉紅鼻
+      ctx.fillStyle = "#354236";
+      ctx.beginPath();
+      ctx.arc(-8, -3, 2.5, 0, Math.PI * 2);
+      ctx.arc(8, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#E8A0B4";
+      ctx.beginPath();
+      ctx.arc(0, 2, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 嘴巴與鬍鬚
+      ctx.strokeStyle = "#354236";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-2.5, 4.5, 2.4, 0, Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(2.5, 4.5, 2.4, 0, Math.PI);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-14, 1);
+      ctx.lineTo(-24, -1);
+      ctx.moveTo(-14, 5);
+      ctx.lineTo(-24, 6);
+      ctx.moveTo(14, 1);
+      ctx.lineTo(24, -1);
+      ctx.moveTo(14, 5);
+      ctx.lineTo(24, 6);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawOriginalCharacter(ctx, x, y, type) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (type === "bowcat") {
+        // 原創設計：戴抹茶綠圓點蝴蝶結的奶油白貓
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.ellipse(0, 17, 17, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 耳朵
+        ctx.beginPath();
+        ctx.moveTo(-19, -11);
+        ctx.lineTo(-14, -29);
+        ctx.lineTo(-4, -17);
+        ctx.closePath();
+        ctx.moveTo(4, -17);
+        ctx.lineTo(14, -29);
+        ctx.lineTo(19, -11);
+        ctx.closePath();
+        ctx.fill();
+
+        // 圓臉
+        ctx.beginPath();
+        ctx.arc(0, -2, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#E2D9C8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 抹茶綠與粉紅雙色原創蝴蝶結在左耳旁
+        ctx.fillStyle = "#A8C5A0";
+        ctx.beginPath();
+        ctx.ellipse(-18, -20, 6, 4.5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(-9, -24, 6, 4.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#E8A0B4";
+        ctx.beginPath();
+        ctx.arc(-13.5, -22, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 眼睛、腮紅與微笑
+        ctx.fillStyle = "#354236";
+        ctx.beginPath();
+        ctx.arc(-8, -2, 2.5, 0, Math.PI * 2);
+        ctx.arc(8, -2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(232, 160, 180, 0.65)";
+        ctx.beginPath();
+        ctx.arc(-12, 3, 3.2, 0, Math.PI * 2);
+        ctx.arc(12, 3, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#354236";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 3, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else {
+        // 原創圓臉小男孩 / 綁蝴蝶結小女孩
+        const isGirl = (type === "girl");
+
+        // 抹茶系小上衣
+        ctx.fillStyle = isGirl ? "#E8A0B4" : "#A8C5A0";
+        ctx.beginPath();
+        ctx.roundRect(-15, 13, 30, 18, 9);
+        ctx.fill();
+
+        // 圓領
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.arc(0, 14, 6, 0, Math.PI);
+        ctx.fill();
+
+        if (isGirl) {
+          // 雙小丸子髮髻 + 蝴蝶結
+          ctx.fillStyle = "#5A463A";
+          ctx.beginPath();
+          ctx.arc(-17, -15, 7, 0, Math.PI * 2);
+          ctx.arc(17, -15, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 雙蝴蝶結
+          ctx.fillStyle = "#E8A0B4";
+          ctx.beginPath();
+          ctx.arc(-17, -21, 3.5, 0, Math.PI * 2);
+          ctx.arc(17, -21, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 圓臉蛋
+        ctx.fillStyle = "#FDE6D4";
+        ctx.beginPath();
+        ctx.arc(0, -3, 19, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 蓬鬆瀏海
+        ctx.fillStyle = "#5A463A";
+        ctx.beginPath();
+        ctx.arc(0, -8, 19, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-9, -11, 6, 0, Math.PI);
+        ctx.arc(0, -10, 6.5, 0, Math.PI);
+        ctx.arc(9, -11, 6, 0, Math.PI);
+        ctx.fill();
+
+        // 彎彎笑眼
+        ctx.strokeStyle = "#354236";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(-7, -1, 3, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(7, -1, 3, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        // 腮紅
+        ctx.fillStyle = "rgba(232, 160, 180, 0.7)";
+        ctx.beginPath();
+        ctx.arc(-11, 4, 3.2, 0, Math.PI * 2);
+        ctx.arc(11, 4, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 開心微笑
+        ctx.strokeStyle = "#354236";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 4, 4, 0.12 * Math.PI, 0.88 * Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSelectedTheme(ctx, themeId) {
+      if (!themeId || themeId === "none") return;
+      // 固定繪製在左下角安全區域，避開上方文字與右下角日期
+      const tx = 58;
+      const ty = 412;
+      if (themeId === "shiba") {
+        drawShiba(ctx, tx, ty);
+      } else if (themeId === "corgi") {
+        drawCorgi(ctx, tx, ty);
+      } else if (themeId === "poodle") {
+        drawPoodle(ctx, tx, ty);
+      } else if (themeId === "cat") {
+        drawCat(ctx, tx, ty, catColor);
+      } else if (themeId === "original") {
+        drawOriginalCharacter(ctx, tx, ty, charType);
+      }
+    }
+
+    function drawPhotoFrame(ctx, img, bgHex) {
+      if (!img) return;
+      const frameW = 148;
+      const frameH = 148;
+      const fx = (BASE_W - frameW) / 2;
+      const fy = 178;
+      const radius = 18;
+
+      ctx.save();
+      // 外層拍立得白框陰影感
+      ctx.fillStyle = "#FFFDF9";
+      ctx.shadowColor = "rgba(53, 66, 54, 0.14)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.beginPath();
+      ctx.roundRect(fx - 7, fy - 7, frameW + 14, frameH + 14, radius + 4);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = bgHex === "#FFFDF9" ? "#A8C5A0" : "rgba(168, 197, 160, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 裁切並置中填滿（cover 模式，不變形）
+      ctx.beginPath();
+      ctx.roundRect(fx, fy, frameW, frameH, radius);
+      ctx.clip();
+
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const scale = Math.max(frameW / iw, frameH / ih);
+      const sw = frameW / scale;
+      const sh = frameH / scale;
+      const sx = (iw - sw) / 2;
+      const sy = (ih - sh) / 2;
+
+      ctx.drawImage(img, sx, sy, sw, sh, fx, fy, frameW, frameH);
+      ctx.restore();
+    }
+
+    function drawAutoFittedMultilineText(ctx, text, x, y, baseSize, bold, color, maxWidth) {
+      const rawLines = String(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (rawLines.length === 0) return;
+
+      const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+      let fontSize = baseSize;
+      if (rawLines.length >= 2) {
+        fontSize = Math.max(11, Math.round(baseSize * 0.86));
+      }
+
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      while (fontSize > 10) {
+        ctx.font = `${bold ? "700" : "400"} ${fontSize}px ${fontFamily}`;
+        const widest = Math.max(...rawLines.map(line => ctx.measureText(line).width));
+        if (widest <= maxWidth) break;
+        fontSize -= 1;
+      }
+
+      ctx.font = `${bold ? "700" : "400"} ${fontSize}px ${fontFamily}`;
+      const lineHeight = fontSize * 1.26;
+      const totalH = lineHeight * (rawLines.length - 1);
+      const startY = y - totalH / 2;
+
+      rawLines.forEach((line, idx) => {
+        ctx.fillText(line, x, startY + idx * lineHeight, maxWidth);
+      });
+
+      ctx.restore();
+    }
+
+    function renderCard(canvas, tpl, options = {}) {
+      const ctx = canvas.getContext("2d");
+      const scaleX = canvas.width / BASE_W;
+      const scaleY = canvas.height / BASE_H;
+      const bg = options.bg || tpl.bg;
+      const dark = isDarkColor(bg);
+      const hasPhoto = Boolean(options.photo);
+      const themeId = options.themeId || "none";
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, BASE_W, BASE_H);
+
+      ctx.strokeStyle = dark ? "rgba(251, 244, 233, 0.38)" : (tpl.accent === bg ? "#436B46" : tpl.accent);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(14, 14, BASE_W - 28, BASE_H - 28, 16);
+      ctx.stroke();
+
+      drawThemeDecoration(ctx, tpl, bg);
+
+      // 1. 繪製模板幾何裝飾（若有放照片，將原圖案往下微調縮小避免遮住照片）
+      tpl.elements.forEach(el => {
+        if (el.type !== "shape") return;
+        const shapeColor = (el.color === bg) ? "#FFFDF9" : el.color;
+        let sx = el.x;
+        let sy = el.y;
+        let sw = el.w;
+        let sh = el.h;
+
+        if (hasPhoto) {
+          sw = Math.round(el.w * 0.56);
+          sh = Math.round(el.h * 0.56);
+          sy = Math.max(384, Math.min(416, el.y + 72));
+          if (Math.abs(el.x - 180) < 20) {
+            sx = (themeId !== "none") ? 256 : 180;
+          }
+        }
+
+        if (el.shape === "tree") {
+          drawTree(ctx, sx, sy, sw, sh, shapeColor);
+        } else if (el.shape === "gift") {
+          drawGift(ctx, sx, sy, sw, sh, shapeColor);
+        } else if (el.shape === "star") {
+          drawStar(ctx, sx, sy, sw, sh, shapeColor);
+        }
+      });
+
+      // 2. 若有上傳照片，畫在中間圓角框
+      if (hasPhoto) {
+        drawPhotoFrame(ctx, options.photo, bg);
+      }
+
+      // 3. 繪製可愛主題插畫（位於左下角，不擋中間照片與上下文字）
+      if (options.useInputs) {
+        drawSelectedTheme(ctx, themeId);
+      }
+
+      // 4. 繪製文字欄位
+      let textIdx = 0;
+      tpl.elements.forEach(el => {
+        if (el.type !== "text") return;
+        const currentIdx = textIdx++;
+        let content = el.text;
+        if (options.useInputs && options.overrides && Object.prototype.hasOwnProperty.call(options.overrides, currentIdx)) {
+          content = options.overrides[currentIdx];
+        }
+        if (!content || !content.trim()) return;
+
+        let fontSize = el.size;
+        if (options.useInputs && currentIdx === blessingFieldIdx) {
+          fontSize = Math.round(el.size * (options.fontScale || 1));
+        }
+
+        drawAutoFittedMultilineText(
+          ctx,
+          content,
+          el.x,
+          el.y,
+          fontSize,
+          el.bold,
+          adaptColorForBg(el.color, bg),
+          BASE_W - 48
+        );
+      });
+
+      // 5. 右下角署名與今天日期
+      if (options.useInputs) {
+        const sig = (options.signature || "").trim();
+        const dateStr = options.showDate ? getTodayString() : "";
+        const footerColor = dark ? "#FBF4E9" : "#436B46";
+        ctx.save();
+        ctx.fillStyle = footerColor;
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        if (sig && dateStr) {
+          ctx.fillText(sig, BASE_W - 24, BASE_H - 36, BASE_W - 120);
+          ctx.globalAlpha = 0.85;
+          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 21, BASE_W - 120);
+        } else if (sig) {
+          ctx.fillText(sig, BASE_W - 24, BASE_H - 24, BASE_W - 120);
+        } else if (dateStr) {
+          ctx.globalAlpha = 0.85;
+          ctx.fillText(dateStr, BASE_W - 24, BASE_H - 24, BASE_W - 120);
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function buildDynamicTextFields(tpl) {
+      dynamicFieldsEl.innerHTML = "";
+      textOverrides = {};
+      const textElements = tpl.elements.filter(el => el.type === "text");
+
+      const roleIdx = textElements.findIndex(el => el.role === "blessing");
+      blessingFieldIdx = roleIdx >= 0 ? roleIdx : (textElements.length > 1 ? 1 : 0);
+
+      textElements.forEach((el, idx) => {
+        textOverrides[idx] = el.text;
+
+        const fieldDiv = document.createElement("div");
+        fieldDiv.className = "field";
+
+        const label = document.createElement("label");
+        label.setAttribute("for", `tplText_${idx}`);
+        label.textContent = el.name || `文字欄位 ${idx + 1}`;
+
+        const isMultiline = !el.bold || el.size <= 20;
+        const control = document.createElement(isMultiline ? "textarea" : "input");
+        control.id = `tplText_${idx}`;
+        control.value = el.text;
+        control.placeholder = `輸入${el.name || "文字"}`;
+        if (!isMultiline) {
+          control.type = "text";
+        }
+
+        control.addEventListener("input", e => {
+          textOverrides[idx] = e.target.value;
+          updateMainPreview();
+        });
+
+        fieldDiv.appendChild(label);
+        fieldDiv.appendChild(control);
+        dynamicFieldsEl.appendChild(fieldDiv);
+      });
+    }
+
+    function updateMainPreview() {
+      renderCard(cardCanvas, currentTemplate, {
+        bg: currentBg,
+        useInputs: true,
+        overrides: textOverrides,
+        fontScale: blessingFontScale,
+        signature: customSignature,
+        showDate: showDate,
+        photo: uploadedPhoto,
+        themeId: currentTheme
+      });
+    }
+
+    function renderCategoryTabs() {
+      categoryTabsEl.innerHTML = "";
+      Object.keys(CATEGORIES).forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (cat === currentCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          currentCategory = cat;
+          currentTemplate = CATEGORIES[cat][0];
+          currentBg = currentTemplate.bg;
+          buildDynamicTextFields(currentTemplate);
+          renderCategoryTabs();
+          renderTemplateStrip();
+          renderColorPalette();
+          updateMainPreview();
+        });
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderTemplateStrip() {
+      templateStripEl.innerHTML = "";
+      CATEGORIES[currentCategory].forEach(tpl => {
+        const card = document.createElement("div");
+        card.className = "tpl-card" + (tpl.id === currentTemplate.id ? " active" : "");
+
+        const thumb = document.createElement("canvas");
+        thumb.className = "tpl-thumb";
+        thumb.width = 180;
+        thumb.height = 240;
+        renderCard(thumb, tpl, { bg: tpl.bg, useInputs: false });
+
+        const label = document.createElement("div");
+        label.className = "tpl-name";
+        label.textContent = tpl.title;
+
+        card.appendChild(thumb);
+        card.appendChild(label);
+
+        card.addEventListener("click", () => {
+          currentTemplate = tpl;
+          currentBg = tpl.bg;
+          buildDynamicTextFields(tpl);
+          renderTemplateStrip();
+          renderColorPalette();
+          updateMainPreview();
+        });
+
+        templateStripEl.appendChild(card);
+      });
+    }
+
+    function renderColorPalette() {
+      colorPaletteEl.innerHTML = "";
+      BG_COLORS.forEach(item => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "color-dot" + (item.value.toUpperCase() === currentBg.toUpperCase() ? " active" : "");
+        dot.style.backgroundColor = item.value;
+        dot.title = item.name;
+        dot.setAttribute("aria-label", item.name);
+        dot.addEventListener("click", () => {
+          currentBg = item.value;
+          renderColorPalette();
+          updateMainPreview();
+        });
+        colorPaletteEl.appendChild(dot);
+      });
+    }
+
+    function renderThemeButtons() {
+      themeButtonsEl.innerHTML = "";
+      THEME_LIST.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (item.id === currentTheme ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          currentTheme = item.id;
+          catColorRowEl.classList.toggle("show", currentTheme === "cat");
+          charTypeRowEl.classList.toggle("show", currentTheme === "original");
+          renderThemeButtons();
+          updateMainPreview();
+        });
+        themeButtonsEl.appendChild(btn);
+      });
+    }
+
+    catColorRowEl.querySelectorAll("[data-cat-color]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        catColor = btn.getAttribute("data-cat-color");
+        catColorRowEl.querySelectorAll("[data-cat-color]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateMainPreview();
+      });
+    });
+
+    charTypeRowEl.querySelectorAll("[data-char-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        charType = btn.getAttribute("data-char-type");
+        charTypeRowEl.querySelectorAll("[data-char-type]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateMainPreview();
+      });
+    });
+
+    randomBlessingBtn.addEventListener("click", () => {
+      let nextIdx = Math.floor(Math.random() * BLESSING_QUOTES.length);
+      if (nextIdx === lastQuoteIdx && BLESSING_QUOTES.length > 1) {
+        nextIdx = (nextIdx + 1) % BLESSING_QUOTES.length;
+      }
+      lastQuoteIdx = nextIdx;
+      const quote = BLESSING_QUOTES[nextIdx];
+      textOverrides[blessingFieldIdx] = quote;
+      const targetControl = document.getElementById(`tplText_${blessingFieldIdx}`);
+      if (targetControl) {
+        targetControl.value = quote;
+      }
+      updateMainPreview();
+    });
+
+    fontSizeGroup.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        blessingFontScale = parseFloat(btn.getAttribute("data-scale")) || 1;
+        fontSizeGroup.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateMainPreview();
+      });
+    });
+
+    addPhotoBtn.addEventListener("click", () => {
+      photoInput.click();
+    });
+
+    photoInput.addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedPhoto = img;
+          removePhotoBtn.style.display = "inline-flex";
+          addPhotoBtn.textContent = "更換照片";
+          updateMainPreview();
+          showToast("已加入照片，所有處理僅在手機本機完成");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      uploadedPhoto = null;
+      photoInput.value = "";
+      removePhotoBtn.style.display = "none";
+      addPhotoBtn.textContent = "加入照片";
+      updateMainPreview();
+    });
+
+    inputSignature.addEventListener("input", e => {
+      customSignature = e.target.value;
+      updateMainPreview();
+    });
+
+    showDateToggle.addEventListener("change", e => {
+      showDate = e.target.checked;
+      updateMainPreview();
+    });
+
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      statusToast.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        statusToast.style.display = "none";
+      }, 3500);
+    }
+
+    downloadBtn.addEventListener("click", () => {
+      updateMainPreview();
+      const dataUrl = cardCanvas.toDataURL("image/png");
+      const filename = `賀卡_${currentTemplate.title}_${Date.now()}.png`;
+
+      fallbackImg.src = dataUrl;
+      fallbackBox.style.display = "block";
+
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast("已產生 1080×1440 賀卡圖檔並開始下載");
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      updateMainPreview();
+      const dataUrl = cardCanvas.toDataURL("image/png");
+      const filename = `賀卡_${currentTemplate.title}_${Date.now()}.png`;
+
+      try {
+        const blob = await new Promise(resolve => cardCanvas.toBlob(resolve, "image/png"));
+        const file = new File([blob], filename, { type: "image/png" });
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({
+            title: "賀卡設計小站",
+            text: "送你一張親手製作的賀卡！",
+            files: [file]
+          });
+          showToast("賀卡已成功分享");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      fallbackImg.src = dataUrl;
+      fallbackBox.style.display = "block";
+      fallbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("此瀏覽器不支援直接分享檔案，請長按下方圖片儲存後傳送");
+    });
+
+    buildDynamicTextFields(currentTemplate);
+    renderCategoryTabs();
+    renderTemplateStrip();
+    renderColorPalette();
+    renderThemeButtons();
+    updateMainPreview();
+  </script>
+</body>
+</html>
