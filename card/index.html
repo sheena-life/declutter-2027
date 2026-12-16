@@ -813,6 +813,24 @@
       });
     })();
 
+
+    // 跨年祝福分類 10 張
+    (function(){
+      const titles=["煙火跨年","迎接2027","倒數迎新年","夜空星光","金色煙火","浪漫跨年","新年倒數","星光迎新","溫暖跨年","跨年快樂"];
+      const bless=["今年辛苦了，明年會更好","謝謝你今年的照顧","明年也要平安健康喔","新年快樂，明年見","希望明年我們都順順利利","謝謝今年的陪伴，明年繼續","把不開心留在今年","願你明年心想事成","今年有你真好","明年一起輕鬆過"];
+      const bgs=["#354236","#354236","#FBF4E9","#354236","#FFF7E8","#FDECEF","#354236","#EAF3E6","#FBF4E9","#354236"];
+      CATEGORIES["跨年祝福"]=titles.map((title,i)=>{
+        const dark=bgs[i]==="#354236";
+        return {id:"跨年-"+(i+1),title:title,bg:bgs[i],accent:"#E5B94C",decor:"confetti",elements:[
+          {name:"主標題",type:"text",text:i%3===1?"迎接 2027":(i%3===2?"倒數迎新年":"跨年快樂"),x:180,y:80,size:32,color:dark?"#FBF4E9":"#436B46",bold:true},
+          {name:"祝福",type:"text",text:bless[i],x:180,y:134,size:16,color:dark?"#F2D98C":"#354236",bold:false,role:"blessing"},
+          {name:"煙火星",type:"shape",shape:"star",x:180,y:290,w:100,h:100,color:"#E5B94C"},
+          {name:"小星",type:"shape",shape:"star",x:95,y:215,w:34,h:34,color:"#E8A0B4"},
+          {name:"小星2",type:"shape",shape:"star",x:265,y:215,w:34,h:34,color:"#A8C5A0"}
+        ]};
+      });
+    })();
+
     const BLESSING_QUOTES = [
       "願你每天都被溫柔與好運包圍",
       "平安喜樂，所有美好都如期而至",
@@ -2247,7 +2265,8 @@
       if(CATEGORIES[st.c]){currentCategory=st.c;const f=CATEGORIES[st.c].find(x=>x.id===st.t);if(f)currentTemplate=f;}
       currentBg=st.bg||currentTemplate.bg;textOverrides=st.o||{};customRecipient=st.r||'';customSignature=st.s||'';
       currentTheme=st.th||'none';themeVariant=st.cc||'';charType=st.ct||'boy';showDate=st.d!==false;blessingFontScale=st.f||1;
-      const ov=document.getElementById('scratchOverlay');ov.style.display='flex';document.getElementById('scratchTitle').textContent=(customSignature&&customRecipient)?customSignature+' 送給 '+customRecipient:(customSignature?customSignature+' 送你一張賀卡':'有人送你一張賀卡');
+      const ov=document.getElementById('scratchOverlay');ov.style.display='flex';if(currentCategory==='跨年祝福'){const sub=document.querySelector('#scratchOverlay div:nth-child(2)');const target=new Date(new Date().getFullYear()+1,0,1);const diff=target-Date.now();if(sub)sub.textContent=diff>0?('距離 '+target.getFullYear()+' 還有 '+Math.ceil(diff/86400000)+' 天，一張小賀卡，刮開看看'):'新年快樂，一張小賀卡，刮開看看';}
+      document.getElementById('scratchTitle').textContent=(customSignature&&customRecipient)?customSignature+' 送給 '+customRecipient:(customSignature?customSignature+' 送你一張賀卡':'有人送你一張賀卡');
       const card=document.getElementById('scratchCard');
       function draw(){renderCard(card,currentTemplate,{bg:currentBg,useInputs:true,overrides:textOverrides,fontScale:blessingFontScale,signature:customSignature,recipient:customRecipient,showDate:showDate,photo:null,themeId:currentTheme});}
       draw();setTimeout(draw,600);setTimeout(draw,1500);
@@ -2268,6 +2287,17 @@
       cover.addEventListener('mouseup',()=>scratching=false);
       function snow(){
         const c=document.getElementById('snowCanvas'),g=c.getContext('2d');
+        if(currentCategory==='跨年祝福'){
+          const c=document.getElementById('snowCanvas'),g=c.getContext('2d');const parts=[];
+          const colors=['#E5B94C','#E8A0B4','#A8C5A0','#7FB3D5','#F2D98C'];
+          for(let b=0;b<7;b++){const bx=60+Math.random()*300,by=90+Math.random()*220,col=colors[b%colors.length];
+            for(let i=0;i<42;i++){const a=Math.random()*6.28,v=1+Math.random()*3.2;parts.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*40,col:col,delay:b*16});}}
+          let frame=0;const start=Date.now();
+          (function anim(){g.clearRect(0,0,420,560);frame++;
+            parts.forEach(pt=>{if(frame<pt.delay)return;pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.045;pt.life--;if(pt.life>0){g.globalAlpha=Math.min(1,pt.life/40);g.fillStyle=pt.col;g.beginPath();g.arc(pt.x,pt.y,2.6,0,7);g.fill();}});
+            g.globalAlpha=1;if(Date.now()-start<5200)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
+          return;
+        }
         const conf={
           '聖誕賀卡':{colors:['#ffffff','#ffffff','#EAF2F8'],speed:0.45,shape:'circle',count:70},
           '生日祝福':{colors:['#E8A0B4','#E5B94C','#A8C5A0','#7FB3D5','#F5CBA7'],speed:1.1,shape:'rect',count:90},
