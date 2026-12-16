@@ -511,6 +511,7 @@
     <section class="panel">
       <div class="section-title">選擇分類與模板</div>
       <div class="tabs" id="categoryTabs"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;color:#436B46;font-weight:bold;font-size:14px;"><span>調整分類順序</span><button type="button" id="catMoveLeft" style="padding:6px 14px;border-radius:999px;border:1.5px solid #A8C5A0;background:#FFFDF9;color:#436B46;font-weight:bold;">‹ 左移</button><button type="button" id="catMoveRight" style="padding:6px 14px;border-radius:999px;border:1.5px solid #A8C5A0;background:#FFFDF9;color:#436B46;font-weight:bold;">右移 ›</button></div>
       <div class="template-strip" id="templateStrip" style="display:none;"></div>
     </section>
 
@@ -1956,23 +1957,6 @@
           renderColorPalette();
           updateMainPreview();
         });
-        btn.title = "長按可調整順序";
-        let pressTimer=null;
-        btn.addEventListener("pointerdown", ()=>{
-          pressTimer=setTimeout(()=>{
-            const idx=categoryOrder.indexOf(cat);
-            const bar=document.createElement("div");
-            bar.style.cssText="display:flex;gap:8px;align-items:center;margin-top:8px;color:#436B46;font-weight:bold;";
-            bar.innerHTML="<span>移動「"+cat+"」</span>";
-            const mk=(label,dir)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:8px 18px;border-radius:999px;border:1.5px solid #A8C5A0;background:#FFFDF9;color:#436B46;font-weight:bold;";
-              b.addEventListener("click",()=>{const i=categoryOrder.indexOf(cat),j=i+dir;if(j<0||j>=categoryOrder.length)return;[categoryOrder[i],categoryOrder[j]]=[categoryOrder[j],categoryOrder[i]];try{localStorage.setItem("card_category_order",JSON.stringify(categoryOrder));}catch(e){}renderCategoryTabs();});return b;};
-            bar.appendChild(mk("‹ 左移",-1));bar.appendChild(mk("右移 ›",1));
-            const done=document.createElement("button");done.type="button";done.textContent="完成";done.style.cssText="padding:8px 18px;border-radius:999px;border:none;background:#A8C5A0;color:#354236;font-weight:bold;";
-            done.addEventListener("click",()=>renderCategoryTabs());bar.appendChild(done);
-            categoryTabsEl.parentNode.insertBefore(bar,categoryTabsEl.nextSibling);
-          },550);
-        });
-        ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,()=>clearTimeout(pressTimer)));
         categoryTabsEl.appendChild(btn);
       });
     }
@@ -2221,6 +2205,13 @@
         buildDynamicTextFields(currentTemplate); renderTemplateStrip(); renderColorPalette(); updateMainPreview();
       },{passive:true});
     })();
+
+    function moveCategory(dir){const i=categoryOrder.indexOf(currentCategory),j=i+dir;if(j<0||j>=categoryOrder.length)return;[categoryOrder[i],categoryOrder[j]]=[categoryOrder[j],categoryOrder[i]];try{localStorage.setItem("card_category_order",JSON.stringify(categoryOrder));}catch(e){}renderCategoryTabs();}
+    document.getElementById("catMoveLeft").addEventListener("click",()=>moveCategory(-1));
+    document.getElementById("catMoveRight").addEventListener("click",()=>moveCategory(1));
+    function stepTemplate(dir){const list=CATEGORIES[currentCategory];let idx=list.findIndex(t=>t.id===currentTemplate.id);idx=(idx+dir+list.length)%list.length;currentTemplate=list[idx];currentBg=currentTemplate.bg;buildDynamicTextFields(currentTemplate);renderTemplateStrip();renderColorPalette();updateMainPreview();}
+    document.getElementById("tplPrev").addEventListener("click",()=>stepTemplate(-1));
+    document.getElementById("tplNext").addEventListener("click",()=>stepTemplate(1));
 
     buildDynamicTextFields(currentTemplate);
     renderCategoryTabs();
