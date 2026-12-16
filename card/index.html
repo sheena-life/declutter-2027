@@ -578,6 +578,10 @@
       </div>
 
       <div class="field" style="margin-top: 12px;">
+        <label for="inputRecipient">給誰</label>
+        <input id="inputRecipient" type="text" maxlength="28" placeholder="例如：給小美（不填就不顯示）" />
+      </div>
+      <div class="field" style="margin-top: 12px;">
         <label for="inputSignature">署名</label>
         <input id="inputSignature" type="text" maxlength="28" placeholder="例如：好友 小綠 敬賀" />
       </div>
@@ -810,6 +814,7 @@
     let blessingFieldIdx = 1;
     let blessingFontScale = 1;
     let customSignature = "";
+    let customRecipient = "";
     let showDate = true;
     let uploadedPhoto = null;
     let currentTheme = "none";
@@ -826,6 +831,7 @@
     const dynamicFieldsEl = document.getElementById("dynamicFields");
     const cardCanvas = document.getElementById("cardCanvas");
     const inputSignature = document.getElementById("inputSignature");
+    const inputRecipient = document.getElementById("inputRecipient");
     const showDateToggle = document.getElementById("showDateToggle");
     const datePreviewLabel = document.getElementById("datePreviewLabel");
     const randomBlessingBtn = document.getElementById("randomBlessingBtn");
@@ -1752,6 +1758,20 @@
         );
       });
 
+      // 4.5 左上角「給誰」
+      if (options.useInputs) {
+        const rec = (options.recipient || "").trim();
+        if (rec) {
+          ctx.save();
+          ctx.fillStyle = dark ? "#FBF4E9" : "#436B46";
+          ctx.font = "bold 15px -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillText(rec, 22, 20);
+          ctx.restore();
+        }
+      }
+
       // 5. 右下角署名與今天日期
       if (options.useInputs) {
         const sig = (options.signature || "").trim();
@@ -1824,6 +1844,7 @@
         overrides: textOverrides,
         fontScale: blessingFontScale,
         signature: customSignature,
+        recipient: customRecipient,
         showDate: showDate,
         photo: uploadedPhoto,
         themeId: currentTheme
@@ -1988,6 +2009,11 @@
       photoInput.value = "";
       removePhotoBtn.style.display = "none";
       addPhotoBtn.textContent = "加入照片";
+      updateMainPreview();
+    });
+
+    inputRecipient.addEventListener("input", e => {
+      customRecipient = e.target.value;
       updateMainPreview();
     });
 
