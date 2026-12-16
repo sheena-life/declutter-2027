@@ -520,8 +520,8 @@
         <span>即時賀卡預覽</span>
         <span class="section-sub">輸出 1080×1440 高畫質</span>
       </div>
-      <div class="preview-wrap">
-        <canvas id="cardCanvas" width="1080" height="1440" style="touch-action:pan-y;"></canvas>
+      <div class="preview-wrap" style="position:relative;">
+        <canvas id="cardCanvas" width="1080" height="1440" style="touch-action:pan-y;"></canvas><button type="button" id="tplPrev" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:rgba(251,244,233,0.9);color:#436B46;font-size:24px;font-weight:bold;">‹</button><button type="button" id="tplNext" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:rgba(251,244,233,0.9);color:#436B46;font-size:24px;font-weight:bold;">›</button>
 
       </div>
     </section>
