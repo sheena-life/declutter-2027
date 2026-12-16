@@ -521,8 +521,7 @@
       </div>
       <div class="preview-wrap">
         <canvas id="cardCanvas" width="1080" height="1440" style="touch-action:pan-y;"></canvas>
-        <div id="tplCounter" style="text-align:center;color:#436B46;font-weight:bold;margin-top:8px;"></div>
-        <div style="text-align:center;color:#8a9a8a;font-size:13px;">在預覽圖左右滑，換模板</div>
+
       </div>
     </section>
 
@@ -1907,8 +1906,8 @@
     }
 
     function updateMainPreview() {
-      const counter=document.getElementById("tplCounter");
-      if(counter){ const idx=CATEGORIES[currentCategory].findIndex(t=>t.id===currentTemplate.id); counter.textContent=currentCategory+"・第 "+(idx+1)+" 張／共 "+CATEGORIES[currentCategory].length+" 張"; }
+      const dots=document.getElementById("tplDots");
+      if(dots){ const idx=CATEGORIES[currentCategory].findIndex(t=>t.id===currentTemplate.id); dots.innerHTML=CATEGORIES[currentCategory].map((t,i)=>'<span style="width:8px;height:8px;border-radius:50%;background:'+(i===idx?'#436B46':'#D8E2D0')+';display:inline-block;"></span>').join(''); }
       renderCard(cardCanvas, currentTemplate, {
         bg: currentBg,
         useInputs: true,
