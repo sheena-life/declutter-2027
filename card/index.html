@@ -1845,7 +1845,7 @@
         }
 
         if (tpl.decorImg && decorCache[tpl.decorImg] && decorCache[tpl.decorImg].complete) {
-          if (!tpl._decorDrawn) { tpl._decorDrawn = true; const im = decorCache[tpl.decorImg]; const dw = 190, dh = dw * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.beginPath(); ctx.arc(180, 305, 92, 0, Math.PI*2); ctx.clip(); ctx.drawImage(im, 180-dw/2, 305-dh/2, dw, dh); ctx.restore(); }
+          if (!tpl._decorDrawn) { tpl._decorDrawn = true; const im = decorCache[tpl.decorImg]; const dh = 178, dw = dh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.beginPath(); ctx.arc(180, 305, 92, 0, Math.PI*2); ctx.clip(); ctx.drawImage(im, 180-dw/2, 305-dh/2, dw, dh); ctx.restore(); }
         } else if (el.shape === "tree") {
           drawTree(ctx, sx, sy, sw, sh, shapeColor);
         } else if (el.shape === "gift") {
