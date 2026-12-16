@@ -511,7 +511,6 @@
     <section class="panel">
       <div class="section-title">選擇分類與模板</div>
       <div class="tabs" id="categoryTabs"></div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;color:#436B46;font-weight:bold;font-size:14px;"><span>調整分類順序</span><button type="button" id="catMoveLeft" style="padding:6px 14px;border-radius:999px;border:1.5px solid #A8C5A0;background:#FFFDF9;color:#436B46;font-weight:bold;">‹ 左移</button><button type="button" id="catMoveRight" style="padding:6px 14px;border-radius:999px;border:1.5px solid #A8C5A0;background:#FFFDF9;color:#436B46;font-weight:bold;">右移 ›</button></div>
       <div class="template-strip" id="templateStrip" style="display:none;"></div>
     </section>
 
@@ -832,6 +831,28 @@
       });
     })();
 
+
+    // 特殊節日分類
+    (function(){
+      const items=[
+        ["中秋節","中秋快樂","月圓人團圓，平安健康","#FFF7E8","star"],
+        ["教師節","教師節快樂","謝謝老師的教導與照顧","#EAF3E6","gift"],
+        ["端午節","端午安康","平安健康，事事順心","#EAF3E6","star"],
+        ["父親節","父親節快樂","爸爸辛苦了，身體健康","#E8F0F7","gift"],
+        ["母親節","母親節快樂","媽媽辛苦了，謝謝你的愛","#FDECEF","star"],
+        ["情人節","情人節快樂","有你陪伴，每天都甜甜的","#FDECEF","gift"],
+        ["兒童節","兒童節快樂","開開心心，健康長大","#FFF3E0","star"],
+        ["畢業快樂","畢業快樂","前程似錦，夢想成真","#E8F0F7","gift"],
+        ["婚禮祝福","新婚快樂","百年好合，幸福美滿","#FDECEF","star"],
+        ["喬遷之喜","喬遷之喜","新家新氣象，平安順心","#FFF7E8","gift"]
+      ];
+      CATEGORIES["特殊節日"]=items.map((it,i)=>({id:"特殊-"+(i+1),title:it[0],bg:it[3],accent:"#E8A0B4",decor:"petals",elements:[
+        {name:"主標題",type:"text",text:it[1],x:180,y:80,size:32,color:"#436B46",bold:true},
+        {name:"祝福",type:"text",text:it[2],x:180,y:134,size:16,color:"#354236",bold:false,role:"blessing"},
+        {name:"裝飾",type:"shape",shape:it[4],x:180,y:300,w:96,h:96,color:"#E8A0B4"}
+      ]}));
+    })();
+
     const BLESSING_QUOTES = [
       "願你每天都被溫柔與好運包圍",
       "平安喜樂，所有美好都如期而至",
@@ -868,7 +889,7 @@
     const BASE_W = 360;
     const BASE_H = 480;
 
-    let categoryOrder = ["感謝問候","聖誕賀卡","跨年祝福","新年快樂","生日祝福"].filter(c=>CATEGORIES[c]); Object.keys(CATEGORIES).forEach(c=>{if(!categoryOrder.includes(c))categoryOrder.push(c);});
+    let categoryOrder = ["聖誕賀卡","跨年祝福","新年快樂","感謝問候","生日祝福","特殊節日"].filter(c=>CATEGORIES[c]); Object.keys(CATEGORIES).forEach(c=>{if(!categoryOrder.includes(c))categoryOrder.push(c);});
     try{ const saved=JSON.parse(localStorage.getItem("card_category_order")||"null"); if(Array.isArray(saved)&&saved.length===categoryOrder.length&&saved.every(c=>CATEGORIES[c])) categoryOrder=saved; }catch(e){}
     let currentCategory = categoryOrder[0];
     let currentTemplate = CATEGORIES[currentCategory][0];
@@ -2206,9 +2227,6 @@
       },{passive:true});
     })();
 
-    function moveCategory(dir){const i=categoryOrder.indexOf(currentCategory),j=i+dir;if(j<0||j>=categoryOrder.length)return;[categoryOrder[i],categoryOrder[j]]=[categoryOrder[j],categoryOrder[i]];try{localStorage.setItem("card_category_order",JSON.stringify(categoryOrder));}catch(e){}renderCategoryTabs();}
-    document.getElementById("catMoveLeft").addEventListener("click",()=>moveCategory(-1));
-    document.getElementById("catMoveRight").addEventListener("click",()=>moveCategory(1));
     function stepTemplate(dir){const list=CATEGORIES[currentCategory];let idx=list.findIndex(t=>t.id===currentTemplate.id);idx=(idx+dir+list.length)%list.length;currentTemplate=list[idx];currentBg=currentTemplate.bg;buildDynamicTextFields(currentTemplate);renderTemplateStrip();renderColorPalette();updateMainPreview();}
     document.getElementById("tplPrev").addEventListener("click",()=>stepTemplate(-1));
     document.getElementById("tplNext").addEventListener("click",()=>stepTemplate(1));
