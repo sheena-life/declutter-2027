@@ -2167,9 +2167,19 @@
       cover.addEventListener('mouseup',()=>scratching=false);
       function snow(){
         const c=document.getElementById('snowCanvas'),g=c.getContext('2d');
-        const flakes=Array.from({length:90},()=>({x:Math.random()*420,y:Math.random()*-560,r:2+Math.random()*4,v:1+Math.random()*2.2,c:['#fff','#E8A0B4','#A8C5A0','#E5B94C'][Math.floor(Math.random()*4)]}));
+        const conf={
+          '聖誕賀卡':{colors:['#ffffff','#ffffff','#EAF2F8'],speed:0.45,shape:'circle',count:70},
+          '生日祝福':{colors:['#E8A0B4','#E5B94C','#A8C5A0','#7FB3D5','#F5CBA7'],speed:1.1,shape:'rect',count:90},
+          '新年快樂':{colors:['#E5B94C','#F2D98C','#D9A441','#FFF3CD'],speed:0.8,shape:'circle',count:80},
+          '感謝問候':{colors:['#F6C6D5','#E8A0B4','#F9DEE7'],speed:0.55,shape:'petal',count:55}
+        }[currentCategory]||{colors:['#ffffff'],speed:0.5,shape:'circle',count:70};
+        const flakes=Array.from({length:conf.count},()=>({x:Math.random()*420,y:Math.random()*-560,r:2+Math.random()*4,v:(0.5+Math.random())*conf.speed,sw:Math.random()*6.28,c:conf.colors[Math.floor(Math.random()*conf.colors.length)],rot:Math.random()*6.28}));
         const start=Date.now();
-        (function anim(){g.clearRect(0,0,420,560);flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/30);if(f.y>565){f.y=-5;f.x=Math.random()*420;}g.fillStyle=f.c;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});if(Date.now()-start<9000)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
+        (function anim(){g.clearRect(0,0,420,560);flakes.forEach(f=>{f.y+=f.v;f.sw+=0.015;f.x+=Math.sin(f.sw)*0.7;f.rot+=0.03;if(f.y>565){f.y=-5;f.x=Math.random()*420;}g.fillStyle=f.c;g.save();g.translate(f.x,f.y);g.rotate(f.rot);
+          if(conf.shape==='rect'){g.fillRect(-f.r,-f.r/2,f.r*2,f.r);}
+          else if(conf.shape==='petal'){g.beginPath();g.ellipse(0,0,f.r*1.5,f.r*0.8,0,0,7);g.fill();}
+          else{g.beginPath();g.arc(0,0,f.r,0,7);g.fill();}
+          g.restore();});if(Date.now()-start<10000)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
       }
       document.getElementById('scratchClose').addEventListener('click',()=>{history.replaceState(null,'',location.pathname);ov.style.display='none';location.reload();});
     })();
