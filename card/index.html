@@ -2011,30 +2011,37 @@
     }
 
     downloadBtn.addEventListener("click", () => {
+      if (downloadBtn.disabled) return;
+      downloadBtn.disabled = true;
+      const oldText = downloadBtn.textContent;
+      downloadBtn.textContent = "處理中，請稍等…";
       updateMainPreview();
-      const dataUrl = cardCanvas.toDataURL("image/png");
       const filename = `賀卡_${currentTemplate.title}_${Date.now()}.png`;
-
-      fallbackImg.src = dataUrl;
-      fallbackBox.style.display = "block";
-
-      const link = document.createElement("a");
-      link.download = filename;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      showToast("已產生 1080×1440 賀卡圖檔並開始下載");
+      cardCanvas.toBlob(blob => {
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = oldText;
+        if (!blob) { showToast("產生圖片失敗，請再試一次"); return; }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        fallbackImg.src = url;
+        fallbackBox.style.display = "block";
+        showToast("已產生 1080×1440 賀卡圖檔並開始下載");
+      }, "image/png");
     });
 
     shareBtn.addEventListener("click", async () => {
       updateMainPreview();
-      const dataUrl = cardCanvas.toDataURL("image/png");
       const filename = `賀卡_${currentTemplate.title}_${Date.now()}.png`;
-
+      let shareBlob = null;
       try {
         const blob = await new Promise(resolve => cardCanvas.toBlob(resolve, "image/png"));
+        shareBlob = blob;
         const file = new File([blob], filename, { type: "image/png" });
 
         if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
@@ -2050,7 +2057,7 @@
         if (err && err.name === "AbortError") return;
       }
 
-      fallbackImg.src = dataUrl;
+      if (shareBlob) fallbackImg.src = URL.createObjectURL(shareBlob);
       fallbackBox.style.display = "block";
       fallbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       showToast("此瀏覽器不支援直接分享檔案，請長按下方圖片儲存後傳送");
