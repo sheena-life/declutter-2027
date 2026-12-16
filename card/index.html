@@ -1732,7 +1732,7 @@
       const frameW = 148;
       const frameH = 148;
       const fx = (BASE_W - frameW) / 2;
-      const fy = 178;
+      const fy = 205;
       const radius = 18;
 
       ctx.save();
@@ -1828,6 +1828,7 @@
       tpl._decorDrawn = false;
       tpl.elements.forEach(el => {
         if (el.type !== "shape") return;
+        if (hasPhoto) return;
         const shapeColor = (el.color === bg) ? "#FFFDF9" : el.color;
         let sx = el.x;
         let sy = el.y;
@@ -1880,11 +1881,13 @@
           fontSize = Math.round(el.size * (options.fontScale || 1));
         }
 
+        let drawY = el.y;
+        if (hasPhoto) drawY = currentIdx === 0 ? 72 : (currentIdx === 1 ? 118 : 398 + (currentIdx - 2) * 34);
         drawAutoFittedMultilineText(
           ctx,
           content,
-          el.x,
-          el.y,
+          hasPhoto ? 180 : el.x,
+          drawY,
           fontSize,
           el.bold,
           adaptColorForBg(el.color, bg),
