@@ -2231,10 +2231,6 @@
       },{passive:true});
     })();
 
-    function stepTemplate(dir){const list=CATEGORIES[currentCategory];let idx=list.findIndex(t=>t.id===currentTemplate.id);idx=(idx+dir+list.length)%list.length;currentTemplate=list[idx];currentBg=currentTemplate.bg;buildDynamicTextFields(currentTemplate);renderTemplateStrip();renderColorPalette();updateMainPreview();}
-    document.getElementById("tplPrev").addEventListener("click",()=>stepTemplate(-1));
-    document.getElementById("tplNext").addEventListener("click",()=>stepTemplate(1));
-
     buildDynamicTextFields(currentTemplate);
     renderCategoryTabs();
     renderTemplateStrip();
