@@ -779,6 +779,39 @@
       { name: "深藍", value: "#2E4A62" }
     ];
 
+
+    // 每類補到 10 張模板，風格變化：底色、裝飾、版面
+    (function(){
+      const styles=[
+        {bg:"#FFF7E8",accent:"#E5B94C"},{bg:"#FDECEF",accent:"#E8A0B4"},
+        {bg:"#EAF3E6",accent:"#A8C5A0"},{bg:"#E8F0F7",accent:"#7FB3D5"},
+        {bg:"#F3EAF7",accent:"#B39DDB"},{bg:"#FFF3E0",accent:"#F0A868"},
+        {bg:"#354236",accent:"#E5B94C"}
+      ];
+      const data={
+        "聖誕賀卡":{decor:"snow",titles:["雪花聖誕","鈴鐺響叮噹","聖誕老公公來了","冬夜星光","平安夜","聖誕襪的驚喜","白色聖誕"],main:"聖誕快樂",bless:["平安喜樂，幸福滿滿","願你被溫柔與好運包圍","把祝福掛在聖誕樹上送給你","星光與雪花都為你閃亮","願每個日常都溫柔閃亮","驚喜連連，心想事成","願你眼裡有星光，心中有暖陽"],shapes:["tree","star","gift","tree","star","gift","tree"]},
+        "新年快樂":{decor:"confetti",titles:["金蛇迎春","福氣滿滿","好運連連","歲歲平安","春暖花開","心想事成","萬事如意"],main:"新年快樂",bless:["順心如意，步步高升","福星高照，財源廣進","好運一整年，天天開心","平安健康就是福","新的一年開出溫柔的花","想要的都得到，得到的都美好","萬事勝意，平安健康"],shapes:["star","gift","star","gift","star","gift","star"]},
+        "生日祝福":{decor:"confetti",titles:["生日派對","許個願吧","蛋糕與蠟燭","閃亮壽星","甜蜜生日","驚喜生日","青春永駐"],main:"生日快樂",bless:["願你的每個努力都開出溫柔的花","心想事成，好運連連","健康平安，天天開心","願你自由自在，永遠保持熱愛","歲月靜好，幸福常伴","把滿滿的祝福送給最珍貴的你","願你每天都被溫柔與好運包圍"],shapes:["gift","star","gift","star","gift","star","gift"]},
+        "感謝問候":{decor:"petals",titles:["謝謝有你","心意滿滿","溫暖問候","感恩的心","小小感謝","一路相伴","有你真好"],main:"謝謝你",bless:["心意收到了，謝謝你總是想到我","謝謝你的用心，我很喜歡","感謝招待，心裡暖暖的","謝謝你平常的照顧，我都記得","有你在身邊，真的很安心","謝謝一路相伴，願我們都閃閃發亮","你的好我都知道，謝謝你"],shapes:["star","gift","star","gift","star","gift","star"]}
+      };
+      Object.keys(data).forEach(cat=>{
+        const d=data[cat]; if(!CATEGORIES[cat])return;
+        const base=CATEGORIES[cat].length;
+        for(let i=0;i<7;i++){
+          const st=styles[i], dark=st.bg==="#354236";
+          const mainColor=dark?"#FBF4E9":"#436B46", subColor=dark?"#F2D98C":"#354236";
+          const layout=i%3;
+          const els=[
+            {name:"主標題",type:"text",text:d.main,x:layout===1?110:180,y:layout===2?300:80,size:32,color:mainColor,bold:true},
+            {name:"祝福",type:"text",text:d.bless[i],x:layout===1?110:180,y:layout===2?352:134,size:16,color:subColor,bold:false,role:"blessing"},
+            {name:"裝飾",type:"shape",shape:d.shapes[i],x:layout===1?255:180,y:layout===2?170:300,w:96,h:96,color:st.accent}
+          ];
+          if(layout===0)els.push({name:"小裝飾",type:"shape",shape:"star",x:90,y:230,w:36,h:36,color:"#E5B94C"});
+          CATEGORIES[cat].push({id:cat+"-"+(base+i+1),title:d.titles[i],bg:st.bg,accent:st.accent,decor:d.decor,elements:els});
+        }
+      });
+    })();
+
     const BLESSING_QUOTES = [
       "願你每天都被溫柔與好運包圍",
       "平安喜樂，所有美好都如期而至",
