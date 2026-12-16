@@ -87,8 +87,8 @@
 
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: none;
     }
@@ -867,7 +867,7 @@
     const BASE_W = 360;
     const BASE_H = 480;
 
-    let categoryOrder = Object.keys(CATEGORIES);
+    let categoryOrder = ["感謝問候","聖誕賀卡","跨年祝福","新年快樂","生日祝福"].filter(c=>CATEGORIES[c]); Object.keys(CATEGORIES).forEach(c=>{if(!categoryOrder.includes(c))categoryOrder.push(c);});
     try{ const saved=JSON.parse(localStorage.getItem("card_category_order")||"null"); if(Array.isArray(saved)&&saved.length===categoryOrder.length&&saved.every(c=>CATEGORIES[c])) categoryOrder=saved; }catch(e){}
     let currentCategory = categoryOrder[0];
     let currentTemplate = CATEGORIES[currentCategory][0];
