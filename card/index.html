@@ -846,11 +846,15 @@
         ["婚禮祝福","新婚快樂","百年好合，幸福美滿","#FDECEF","star"],
         ["喬遷之喜","喬遷之喜","新家新氣象，平安順心","#FFF7E8","gift"]
       ];
-      CATEGORIES["特殊節日"]=items.map((it,i)=>({id:"特殊-"+(i+1),title:it[0],bg:it[3],accent:"#E8A0B4",decor:"petals",elements:[
-        {name:"主標題",type:"text",text:it[1],x:180,y:80,size:32,color:"#436B46",bold:true},
-        {name:"祝福",type:"text",text:it[2],x:180,y:134,size:16,color:"#354236",bold:false,role:"blessing"},
-        {name:"裝飾",type:"shape",shape:it[4],x:180,y:300,w:96,h:96,color:"#E8A0B4"}
-      ]}));
+      const accents=["#E5B94C","#A8C5A0","#7FB3D5","#436B46","#E8A0B4","#D96C85","#F0A868","#7FB3D5","#D96C85","#E5B94C"];
+      CATEGORIES["特殊節日"]=items.map((it,i)=>{
+        const layout=i%3;
+        return {id:"特殊-"+(i+1),title:it[0],bg:it[3],accent:accents[i],decor:i%2?"petals":"confetti",elements:[
+        {name:"主標題",type:"text",text:it[1],x:layout===1?115:180,y:layout===2?300:80,size:32,color:"#436B46",bold:true},
+        {name:"祝福",type:"text",text:it[2],x:layout===1?115:180,y:layout===2?352:134,size:16,color:"#354236",bold:false,role:"blessing"},
+        {name:"裝飾",type:"shape",shape:it[4],x:layout===1?260:180,y:layout===2?170:300,w:96,h:96,color:accents[i]},
+        {name:"小裝飾",type:"shape",shape:i%2?"gift":"star",x:layout===1?90:275,y:215,w:38,h:38,color:accents[(i+3)%10]}
+      ]};});
     })();
 
     const BLESSING_QUOTES = [
