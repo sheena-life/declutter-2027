@@ -520,7 +520,9 @@
         <span class="section-sub">輸出 1080×1440 高畫質</span>
       </div>
       <div class="preview-wrap">
-        <canvas id="cardCanvas" width="1080" height="1440"></canvas>
+        <canvas id="cardCanvas" width="1080" height="1440" style="touch-action:pan-y;"></canvas>
+        <div id="tplCounter" style="text-align:center;color:#436B46;font-weight:bold;margin-top:8px;"></div>
+        <div style="text-align:center;color:#8a9a8a;font-size:13px;">在預覽圖左右滑，換模板</div>
       </div>
     </section>
 
@@ -848,7 +850,9 @@
     const BASE_W = 360;
     const BASE_H = 480;
 
-    let currentCategory = Object.keys(CATEGORIES)[0];
+    let categoryOrder = Object.keys(CATEGORIES);
+    try{ const saved=JSON.parse(localStorage.getItem("card_category_order")||"null"); if(Array.isArray(saved)&&saved.length===categoryOrder.length&&saved.every(c=>CATEGORIES[c])) categoryOrder=saved; }catch(e){}
+    let currentCategory = categoryOrder[0];
     let currentTemplate = CATEGORIES[currentCategory][0];
     let currentBg = currentTemplate.bg;
     let textOverrides = {};
@@ -1647,8 +1651,14 @@
       if (THEME_IMAGES[variantKey]) {
         const img = themeImageCache[variantKey];
         if (img && img.complete && img.naturalWidth) {
-          const h = 86; const w = h * img.naturalWidth / img.naturalHeight;
-          ctx.drawImage(img, 16, BASE_H - h - 12, w, h);
+          const h = 82; const w = h * img.naturalWidth / img.naturalHeight;
+          const cx = 16 + w / 2, cy = BASE_H - h / 2 - 14, r = Math.max(w, h) / 2 + 7;
+          ctx.save();
+          ctx.fillStyle = "#FBF4E9";
+          ctx.shadowColor = "rgba(53,66,54,0.18)"; ctx.shadowBlur = 6;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.drawImage(img, 16, BASE_H - h - 14, w, h);
         }
       } else if (themeId === "original") {
         drawOriginalCharacter(ctx, tx, ty, charType);
@@ -1897,6 +1907,8 @@
     }
 
     function updateMainPreview() {
+      const counter=document.getElementById("tplCounter");
+      if(counter){ const idx=CATEGORIES[currentCategory].findIndex(t=>t.id===currentTemplate.id); counter.textContent=currentCategory+"・第 "+(idx+1)+" 張／共 "+CATEGORIES[currentCategory].length+" 張"; }
       renderCard(cardCanvas, currentTemplate, {
         bg: currentBg,
         useInputs: true,
@@ -1912,7 +1924,7 @@
 
     function renderCategoryTabs() {
       categoryTabsEl.innerHTML = "";
-      Object.keys(CATEGORIES).forEach(cat => {
+      categoryOrder.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "tab-btn" + (cat === currentCategory ? " active" : "");
@@ -1927,6 +1939,22 @@
           renderColorPalette();
           updateMainPreview();
         });
+        btn.title = "長按拖曳可調整順序";
+        let dragTimer=null, dragging=false;
+        btn.addEventListener("pointerdown", e=>{
+          dragTimer=setTimeout(()=>{ dragging=true; btn.style.opacity="0.5"; },450);
+        });
+        btn.addEventListener("pointermove", e=>{
+          if(!dragging) return;
+          const el=document.elementFromPoint(e.clientX,e.clientY);
+          if(el && el!==btn && el.classList.contains("tab-btn")){
+            const from=categoryOrder.indexOf(cat), to=categoryOrder.indexOf(el.textContent);
+            if(from>-1&&to>-1){ categoryOrder.splice(to,0,categoryOrder.splice(from,1)[0]); renderCategoryTabs(); }
+          }
+        });
+        const endDrag=()=>{ clearTimeout(dragTimer); if(dragging){ dragging=false; try{localStorage.setItem("card_category_order",JSON.stringify(categoryOrder));}catch(e){} renderCategoryTabs(); } };
+        btn.addEventListener("pointerup", endDrag);
+        btn.addEventListener("pointercancel", endDrag);
         categoryTabsEl.appendChild(btn);
       });
     }
@@ -2157,6 +2185,22 @@
       showToast("此瀏覽器不支援直接分享檔案，請長按下方圖片儲存後傳送");
     });
 
+    (function(){
+      let startX=null,startY=null;
+      cardCanvas.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
+      cardCanvas.addEventListener("touchend",e=>{
+        if(startX===null)return;
+        const dx=e.changedTouches[0].clientX-startX, dy=e.changedTouches[0].clientY-startY;
+        startX=null;
+        if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;
+        const list=CATEGORIES[currentCategory];
+        let idx=list.findIndex(t=>t.id===currentTemplate.id);
+        idx=(idx+(dx<0?1:-1)+list.length)%list.length;
+        currentTemplate=list[idx]; currentBg=currentTemplate.bg;
+        buildDynamicTextFields(currentTemplate); renderTemplateStrip(); renderColorPalette(); updateMainPreview();
+      },{passive:true});
+    })();
+
     buildDynamicTextFields(currentTemplate);
     renderCategoryTabs();
     renderTemplateStrip();
@@ -2167,7 +2211,7 @@
 
   <div id="scratchOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#FBF4E9;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
     <div id="scratchTitle" style="font-size:22px;font-weight:bold;color:#436B46;margin-bottom:6px;">有人送你一張賀卡</div>
-    <div style="color:#354236;margin-bottom:14px;">用手指刮開金色的地方</div>
+    <div style="color:#354236;margin-bottom:14px;">一張小賀卡，刮開看看</div>
     <div style="position:relative;width:min(92vw,420px);aspect-ratio:3/4;">
       <canvas id="scratchCard" width="1080" height="1440" style="width:100%;height:100%;border-radius:18px;display:block;"></canvas>
       <canvas id="scratchCover" width="420" height="560" style="position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none;"></canvas>
@@ -2204,7 +2248,7 @@
       if(CATEGORIES[st.c]){currentCategory=st.c;const f=CATEGORIES[st.c].find(x=>x.id===st.t);if(f)currentTemplate=f;}
       currentBg=st.bg||currentTemplate.bg;textOverrides=st.o||{};customRecipient=st.r||'';customSignature=st.s||'';
       currentTheme=st.th||'none';themeVariant=st.cc||'';charType=st.ct||'boy';showDate=st.d!==false;blessingFontScale=st.f||1;
-      const ov=document.getElementById('scratchOverlay');ov.style.display='flex';if(customSignature)document.getElementById('scratchTitle').textContent=customSignature+' 送你一張賀卡';
+      const ov=document.getElementById('scratchOverlay');ov.style.display='flex';document.getElementById('scratchTitle').textContent=(customSignature&&customRecipient)?customSignature+' 送給 '+customRecipient:(customSignature?customSignature+' 送你一張賀卡':'有人送你一張賀卡');
       const card=document.getElementById('scratchCard');
       function draw(){renderCard(card,currentTemplate,{bg:currentBg,useInputs:true,overrides:textOverrides,fontScale:blessingFontScale,signature:customSignature,recipient:customRecipient,showDate:showDate,photo:null,themeId:currentTheme});}
       draw();setTimeout(draw,600);setTimeout(draw,1500);
