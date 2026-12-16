@@ -857,6 +857,13 @@
       ]};});
     })();
 
+
+    CATEGORIES["感謝問候"].push({id:"日常-發財",title:"發財",bg:"#FFF7E8",accent:"#E5B94C",decor:"confetti",elements:[
+      {name:"主標題",type:"text",text:"發財",x:180,y:80,size:36,color:"#B8860B",bold:true},
+      {name:"祝福",type:"text",text:"賺大錢，開大市",x:180,y:134,size:18,color:"#354236",bold:false,role:"blessing"},
+      {name:"裝飾",type:"shape",shape:"gift",x:180,y:300,w:96,h:96,color:"#E5B94C"}
+    ]});
+
     const BLESSING_QUOTES = [
       "願你每天都被溫柔與好運包圍",
       "平安喜樂，所有美好都如期而至",
@@ -1695,13 +1702,23 @@
         const img = themeImageCache[variantKey];
         if (img && img.complete && img.naturalWidth) {
           const h = 82; const w = h * img.naturalWidth / img.naturalHeight;
-          const cx = 16 + w / 2, cy = BASE_H - h / 2 - 14, r = Math.max(w, h) / 2 + 7;
+          const cx = 30 + w / 2, cy = BASE_H - h / 2 - 30, r = Math.max(w, h) / 2 + 7;
           ctx.save();
           ctx.fillStyle = "#FBF4E9";
           ctx.shadowColor = "rgba(53,66,54,0.18)"; ctx.shadowBlur = 6;
           ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
-          ctx.drawImage(img, 16, BASE_H - h - 14, w, h);
+          ctx.drawImage(img, 30, BASE_H - h - 30, w, h);
+          if (currentCategory === "聖誕賀卡") {
+            const hx = cx + 6, hy = cy - h / 2 + 6;
+            ctx.save();
+            ctx.fillStyle = "#D9534F";
+            ctx.beginPath(); ctx.moveTo(hx - 20, hy + 8); ctx.quadraticCurveTo(hx - 4, hy - 26, hx + 22, hy - 18); ctx.quadraticCurveTo(hx + 12, hy - 2, hx + 18, hy + 8); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath(); ctx.ellipse(hx - 1, hy + 9, 21, 6.5, -0.08, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(hx + 23, hy - 17, 7.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
         }
       } else if (themeId === "original") {
         drawOriginalCharacter(ctx, tx, ty, charType);
@@ -2311,7 +2328,9 @@
             g.globalAlpha=1;if(Date.now()-start<9000)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
           return;
         }
-        const conf={
+        const isFortune = currentTemplate && currentTemplate.id === "日常-發財";
+        const conf=isFortune?{colors:['#E5B94C','#F2D98C','#D9A441'],speed:0.7,shape:'coin',count:70}:{
+
           '聖誕賀卡':{colors:['#ffffff','#ffffff','#EAF2F8'],speed:0.45,shape:'flake',count:60},
           '生日祝福':{colors:['#E8A0B4','#E5B94C','#A8C5A0','#7FB3D5','#F5CBA7'],speed:0.65,shape:'rect',count:90},
           '新年快樂':{colors:['#E5B94C','#F2D98C','#D9A441','#FFF3CD'],speed:0.5,shape:'sparkle',count:70},
@@ -2326,6 +2345,7 @@
           if(conf.shape==='rect'){g.fillRect(-f.r,-f.r/2,f.r*2,f.r);}
           else if(conf.shape==='petal'){g.beginPath();g.ellipse(0,0,f.r*1.7,f.r*0.75,0,0,7);g.fill();g.globalAlpha=0.5;g.beginPath();g.ellipse(0,0,f.r*0.9,f.r*0.4,0,0,7);g.fill();g.globalAlpha=1;}
           else if(conf.shape==='flake'){g.strokeStyle=f.c;g.lineWidth=1.4;g.lineCap='round';for(let k=0;k<3;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(-Math.cos(a)*f.r*1.7,-Math.sin(a)*f.r*1.7);g.lineTo(Math.cos(a)*f.r*1.7,Math.sin(a)*f.r*1.7);g.stroke();}g.beginPath();g.arc(0,0,1.2,0,7);g.fill();}
+          else if(conf.shape==='coin'){g.beginPath();g.arc(0,0,f.r*1.5,0,7);g.fill();g.strokeStyle='#B8860B';g.lineWidth=1.4;g.beginPath();g.arc(0,0,f.r*1.05,0,7);g.stroke();g.fillStyle='#8A6508';g.font='bold '+(f.r*1.5)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('$',0,0.5);}
           else if(conf.shape==='sparkle'){g.beginPath();g.moveTo(0,-f.r*2.1);g.quadraticCurveTo(0,0,f.r*2.1,0);g.quadraticCurveTo(0,0,0,f.r*2.1);g.quadraticCurveTo(0,0,-f.r*2.1,0);g.quadraticCurveTo(0,0,0,-f.r*2.1);g.fill();}
           else{g.beginPath();g.arc(0,0,f.r,0,7);g.fill();}
           g.restore();});if(Date.now()-start<10000)requestAnimationFrame(anim);else g.clearRect(0,0,420,560);})();
