@@ -2036,29 +2036,33 @@
       }, 3500);
     }
 
-    downloadBtn.addEventListener("click", () => {
+    downloadBtn.addEventListener("click", async () => {
       if (downloadBtn.disabled) return;
       downloadBtn.disabled = true;
       const oldText = downloadBtn.textContent;
       downloadBtn.textContent = "處理中，請稍等…";
       updateMainPreview();
       const filename = `賀卡_${currentTemplate.title}_${Date.now()}.png`;
-      cardCanvas.toBlob(blob => {
-        downloadBtn.disabled = false;
-        downloadBtn.textContent = oldText;
+      try {
+        const blob = await new Promise(resolve => cardCanvas.toBlob(resolve, "image/png"));
         if (!blob) { showToast("產生圖片失敗，請再試一次"); return; }
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({ title: "賀卡設計小站", files: [file] });
+          showToast("選「儲存影像」就存到相簿了");
+          return;
+        }
         const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.download = filename;
-        link.href = url;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
         fallbackImg.src = url;
         fallbackBox.style.display = "block";
-        showToast("已產生 1080×1440 賀卡圖檔並開始下載");
-      }, "image/png");
+        fallbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast("請長按下方圖片，選擇「儲存影像」");
+      } catch (err) {
+        if (!(err && err.name === "AbortError")) showToast("儲存失敗，請再試一次");
+      } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = oldText;
+      }
     });
 
     shareBtn.addEventListener("click", async () => {
