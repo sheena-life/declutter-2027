@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><title>我做的小工具</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#FBF4E9,#F3EAD9);color:#354236;padding:28px 20px 40px;min-height:100vh}
+.wrap{max-width:560px;margin:auto}h1{text-align:center;color:#436B46;font-size:34px;margin:12px 0 8px}.sub{text-align:center;color:#6b7a6b;margin:0 0 28px;font-size:17px}
+.grid{display:grid;gap:18px}a{display:block;background:#FFFDF9;border:3px solid #A8C5A0;border-radius:28px;padding:26px;text-decoration:none;color:#354236;box-shadow:0 6px 18px rgba(67,107,70,.10)}
+a:active{transform:scale(.99)}b{font-size:28px;color:#436B46} p{margin:12px 0 0;color:#5a645a;font-size:18px;line-height:1.7}
+.tag{display:inline-block;background:#EAF3E6;color:#436B46;border-radius:999px;padding:4px 14px;font-size:15px;margin-bottom:12px}
+.gold{border-color:#E5B94C}.gold b{color:#9A7414}.gold .tag{background:#FBF0D3;color:#9A7414}
+.foot{text-align:center;color:#9aa79a;font-size:15px;margin-top:28px;line-height:1.7}</style></head><body><div class="wrap">
+<h1>我做的小工具</h1><p class="sub">歡迎使用，喜歡可以分享給朋友</p><div class="grid">
+<a href="../"><span class="tag">每天一點點</span><br><b>2027 一日一捨日曆</b><p>每天一個小任務，慢慢把生活變輕。中途加入也沒關係，不用補過去的，打卡只存在你自己的手機。</p></a>
+<a class="gold" href="../card/"><span class="tag">傳給朋友</span><br><b>賀卡設計小站</b><p>選模板、寫祝福、放照片，做一張賀卡傳給朋友，還可以做刮刮樂驚喜連結，讓對方刮開看。</p></a>
+</div>
+<button id="shareBtn" style="display:block;width:100%;margin-top:22px;background:#A8C5A0;color:#fff;border:0;border-radius:999px;padding:18px;font-size:20px;font-weight:700">分享這個頁面給朋友</button>
+<p id="msg" style="text-align:center;color:#436B46;min-height:24px"></p>
+<script>
+document.getElementById('shareBtn').onclick=async()=>{
+ const data={title:'我做的小工具',text:'我做的小工具，歡迎使用',url:location.href};
+ if(navigator.share){try{await navigator.share(data)}catch(e){}}
+ else{await navigator.clipboard.writeText(location.href);document.getElementById('msg').textContent='連結複製好了，貼給朋友就可以';}
+};
+</script>
+<p class="foot">用手機瀏覽器打開最好用<br>不用登入、不用安裝</p></div></body></html>
