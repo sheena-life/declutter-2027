@@ -1704,7 +1704,7 @@
       if (THEME_IMAGES[variantKey]) {
         const img = themeImageCache[variantKey];
         if (img && img.complete && img.naturalWidth) {
-          const h = 82; const w = h * img.naturalWidth / img.naturalHeight;
+          const h = 62; const w = h * img.naturalWidth / img.naturalHeight;
           const cx = 38 + w / 2, cy = BASE_H - h / 2 - 52, r = Math.max(w, h) / 2 + 7;
           ctx.save();
           ctx.fillStyle = "#FBF4E9";
