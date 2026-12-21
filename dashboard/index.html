@@ -166,11 +166,13 @@
     }
 
     /* 林口天氣 */
-    .weather-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .weather-days{display:flex;flex-direction:column;gap:8px}
+    .weather-day{background:#f5f9f3;border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px}
+    .weather-day-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .weather-day-name{font-size:15px;font-weight:800}
+    .weather-temp{font-size:18px;font-weight:800}
+    .weather-note{font-size:15px;font-weight:700;color:var(--matcha-deep);margin-top:4px}
+    .weather-cloth{font-size:15px;margin-top:2px}
 
     .weather-pill {
       background: #f5f9f3;
@@ -338,82 +340,6 @@
       padding: 6px 2px;
     }
 
-    /* 有空再做（淡灰綠，跟抹茶奶綠分開但同色系） */
-    .someday-card {
-      background: #f4f7f5;
-      border-color: #cfd8d2;
-    }
-
-    .someday-card .section-title::before {
-      background: #8da196;
-    }
-
-    .someday-toggle {
-      width: 100%;
-      appearance: none;
-      border: none;
-      background: transparent;
-      padding: 2px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--ink-main);
-      text-align: left;
-    }
-
-    .someday-arrow {
-      font-size: 13px;
-      color: #56685d;
-      font-weight: 800;
-      transition: transform 0.16s ease;
-    }
-
-    .someday-card.is-open .someday-arrow {
-      transform: rotate(90deg);
-    }
-
-    .someday-body {
-      display: none;
-      margin-top: 8px;
-    }
-
-    .someday-card.is-open .someday-body {
-      display: block;
-    }
-
-    .someday-card .reminder-item {
-      background: #e8eeea;
-    }
-
-    .someday-card .reminder-item.is-long-pressing {
-      background: #dce5df;
-    }
-
-    .someday-card .check-box {
-      border-color: #8da196;
-    }
-
-    .someday-card .reminder-item.is-done .check-box {
-      background: #8da196;
-    }
-
-    .someday-card .btn-primary {
-      background: #7d9387;
-      border-color: #7d9387;
-    }
-
-    .someday-card .btn-primary:active {
-      background: #5f7569;
-      border-color: #5f7569;
-    }
-
-    .someday-card .text-input:focus {
-      border-color: #8da196;
-    }
-
     /* 頁底手動備份／還原小字 */
     .backup-footer {
       display: flex;
@@ -480,21 +406,6 @@
       <ul id="reminderList" class="reminder-list"></ul>
     </section>
 
-    <!-- 4. 有空再做 -->
-    <section id="somedayCard" class="card someday-card" aria-label="有空再做">
-      <button id="somedayToggle" class="someday-toggle" type="button" aria-expanded="false">
-        <span id="somedayHeaderText" class="section-title">有空再做（共 0 件）</span>
-        <span class="someday-arrow" aria-hidden="true">▶</span>
-      </button>
-      <div id="somedayBody" class="someday-body">
-        <form id="somedayForm" class="reminder-form">
-          <input id="somedayInput" class="text-input" type="text" placeholder="想到再丟進來" aria-label="新增有空再做的事">
-          <button class="btn btn-primary" type="submit">新增</button>
-        </form>
-        <ul id="somedayList" class="reminder-list"></ul>
-      </div>
-    </section>
-
     <!-- 頁底手動備份／還原 -->
     <footer class="backup-footer" aria-label="備份與還原">
       <button id="backupBtn" class="footer-link-btn" type="button">備份記錄</button>
@@ -506,7 +417,6 @@
   <script>
     // localStorage 儲存鍵名
     const REMINDERS_KEY = "dashboard_reminders_v1";
-    const SOMEDAY_KEY = "dashboard_someday_v1";
 
     // 農曆與節氣對照表
     const LUNAR_STARTS = [["2026-12-09", 11, 0], ["2027-01-08", 12, 0], ["2027-02-06", 1, 0], ["2027-03-08", 2, 0], ["2027-04-07", 3, 0], ["2027-05-06", 4, 0], ["2027-06-05", 5, 0], ["2027-07-04", 6, 0], ["2027-08-02", 7, 0], ["2027-09-01", 8, 0], ["2027-09-30", 9, 0], ["2027-10-29", 10, 0], ["2027-11-28", 11, 0], ["2027-12-28", 12, 0]];
@@ -615,79 +525,61 @@
       return "多雲";
     }
 
-    // 2. 抓取林口天氣（Open-Meteo 免金鑰 API）
+
+    function clothAdvice(minT,maxT,rain){
+      let base;
+      if(maxT<=14) base="厚外套加圍巾，裡面穿保暖衣";
+      else if(maxT<=18) base="長袖加厚一點的外套";
+      else if(maxT<=22) base="長袖或短袖加薄外套，早晚加外套";
+      else if(maxT<=26) base="短袖就可以，怕冷帶薄外套";
+      else base="短袖、透氣一點";
+      if(minT<=15 && maxT>18) base+="，早上比較冷";
+      if(rain>=30) base+="，記得帶傘";
+      return base;
+    }
     async function loadLinkouWeather() {
       const box = document.getElementById("weatherBox");
-      const url = "https://api.open-meteo.com/v1/forecast?latitude=25.0777&longitude=121.3649&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1";
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=25.0777&longitude=121.3649&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&past_days=1&forecast_days=2";
       try {
         const controller = new AbortController();
-        const timer = setTimeout(function () {
-          controller.abort();
-        }, 8000);
-        const response = await fetch(url, { signal: controller.signal });
+        const timer = setTimeout(function(){controller.abort();},8000);
+        const response = await fetch(url,{signal:controller.signal});
         clearTimeout(timer);
-        if (!response.ok) {
-          throw new Error("HTTP error");
-        }
-        const data = await response.json();
-        const daily = data && data.daily;
-        if (!daily || !Array.isArray(daily.temperature_2m_max) || daily.temperature_2m_max.length === 0) {
-          throw new Error("Invalid data");
-        }
-        const maxTemp = Math.round(daily.temperature_2m_max[0]);
-        const minTemp = Math.round(daily.temperature_2m_min[0]);
-        const rainProb = Math.round(daily.precipitation_probability_max[0] || 0);
-        const code = daily.weather_code[0];
-        const statusText = describeWeatherCode(code);
-        const willRainText = rainProb >= 50 ? "會下雨" : (rainProb >= 30 ? "偶有零星雨" : "不太會下");
-        const umbrellaText = rainProb >= 30 ? "要帶傘" : "不用帶傘";
-
-        box.innerHTML = "";
-        const grid = document.createElement("div");
-        grid.className = "weather-grid";
-
-        const items = [
-          { label: statusText, val: minTemp + "至" + maxTemp + "度" },
-          { label: "降雨 " + rainProb + "%", val: willRainText },
-          { label: "出門準備", val: umbrellaText }
-        ];
-
-        items.forEach(function (item) {
-          const pill = document.createElement("div");
-          pill.className = "weather-pill";
-          const lb = document.createElement("span");
-          lb.className = "weather-label";
-          lb.textContent = item.label;
-          const vl = document.createElement("span");
-          vl.className = "weather-val";
-          vl.textContent = item.val;
-          pill.appendChild(lb);
-          pill.appendChild(vl);
-          grid.appendChild(pill);
+        if(!response.ok) throw new Error("HTTP");
+        const daily=(await response.json()).daily;
+        if(!daily||daily.temperature_2m_max.length<3) throw new Error("data");
+        // index 0=yesterday 1=today 2=tomorrow
+        const days=[1,2].map(function(i){
+          return {max:Math.round(daily.temperature_2m_max[i]),min:Math.round(daily.temperature_2m_min[i]),rain:Math.round(daily.precipitation_probability_max[i]||0),code:daily.weather_code[i]};
         });
-
-        box.appendChild(grid);
-      } catch (err) {
-        box.innerHTML = "";
-        const fallback = document.createElement("div");
-        fallback.className = "weather-error";
-        fallback.textContent = "天氣暫時抓不到";
-        box.appendChild(fallback);
+        const yMax=Math.round(daily.temperature_2m_max[0]);
+        const diff=days[0].max-yMax;
+        const diffText=diff===0?"今天高溫跟昨天差不多":(diff>0?"今天比昨天熱 "+diff+" 度":"今天比昨天冷 "+Math.abs(diff)+" 度");
+        box.innerHTML="";
+        const wrap=document.createElement("div"); wrap.className="weather-days";
+        days.forEach(function(d,idx){
+          const card=document.createElement("div"); card.className="weather-day";
+          const head=document.createElement("div"); head.className="weather-day-head";
+          const name=document.createElement("span"); name.className="weather-day-name"; name.textContent=(idx===0?"今天":"明天")+"・"+describeWeatherCode(d.code);
+          const temp=document.createElement("span"); temp.className="weather-temp"; temp.textContent=d.min+"至"+d.max+"度";
+          head.appendChild(name); head.appendChild(temp); card.appendChild(head);
+          if(idx===0){const n=document.createElement("div"); n.className="weather-note"; n.textContent=diffText+"，降雨 "+d.rain+"%"; card.appendChild(n);}
+          else {const n=document.createElement("div"); n.className="weather-note"; n.textContent="降雨 "+d.rain+"%"; card.appendChild(n);}
+          const c=document.createElement("div"); c.className="weather-cloth"; c.textContent="穿："+clothAdvice(d.min,d.max,d.rain); card.appendChild(c);
+          wrap.appendChild(card);
+        });
+        box.appendChild(wrap);
+      } catch(err){
+        box.innerHTML='<div class="weather-error">天氣暫時抓不到</div>';
       }
     }
 
-    // 3 & 4. 重要提醒與有空再做狀態、刪除確認、長按拖曳排序
+    // 3. 重要提醒 重要提醒與有空再做狀態、刪除確認、長按拖曳排序
     let reminders = readJsonStorage(REMINDERS_KEY, []);
     if (!Array.isArray(reminders)) {
       reminders = [];
     }
 
-    let somedayItems = readJsonStorage(SOMEDAY_KEY, []);
-    if (!Array.isArray(somedayItems)) {
-      somedayItems = [];
-    }
-
-    let isSomedayOpen = false;
     let suppressNextClick = false;
 
     function createItemId() {
@@ -697,30 +589,6 @@
     function saveRemindersOnly() {
       writeJsonStorage(REMINDERS_KEY, reminders);
       renderReminders();
-    }
-
-    function saveSomedayOnly() {
-      writeJsonStorage(SOMEDAY_KEY, somedayItems);
-      renderSomeday();
-    }
-
-    function updateSomedayHeaderCount() {
-      const uncheckedCount = somedayItems.filter(function (item) {
-        return !item.done;
-      }).length;
-      document.getElementById("somedayHeaderText").textContent = "有空再做（共 " + uncheckedCount + " 件）";
-    }
-
-    function applySomedayOpenState() {
-      const card = document.getElementById("somedayCard");
-      const btn = document.getElementById("somedayToggle");
-      if (isSomedayOpen) {
-        card.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
-      } else {
-        card.classList.remove("is-open");
-        btn.setAttribute("aria-expanded", "false");
-      }
     }
 
     function confirmDeleteItem(text) {
@@ -777,8 +645,8 @@
         const deltaY = touch.clientY - startY;
         li.style.transform = "translateY(" + deltaY + "px) scale(1.03)";
 
-        const arr = listType === "reminders" ? reminders : somedayItems;
-        const listEl = document.getElementById(listType === "reminders" ? "reminderList" : "somedayList");
+        const arr = reminders;
+        const listEl = document.getElementById("reminderList");
         const siblings = Array.from(listEl.querySelectorAll(".reminder-item"));
 
         for (let i = 0; i < siblings.length; i++) {
@@ -791,13 +659,8 @@
             currentIndex = i;
             startY = touch.clientY;
             li.style.transform = "translateY(0px) scale(1.03)";
-            if (listType === "reminders") {
-              writeJsonStorage(REMINDERS_KEY, reminders);
-              renderReminders();
-            } else {
-              writeJsonStorage(SOMEDAY_KEY, somedayItems);
-              renderSomeday();
-            }
+            writeJsonStorage(REMINDERS_KEY, reminders);
+            renderReminders();
             const refreshedSiblings = listEl.querySelectorAll(".reminder-item");
             const activeLi = refreshedSiblings[currentIndex];
             if (activeLi) {
@@ -816,11 +679,7 @@
           dragging = false;
           li.classList.remove("is-dragging");
           li.style.transform = "";
-          if (listType === "reminders") {
-            saveRemindersOnly();
-          } else {
-            saveSomedayOnly();
-          }
+          saveRemindersOnly();
           setTimeout(function () {
             suppressNextClick = false;
           }, 80);
@@ -889,63 +748,6 @@
       });
     }
 
-    function renderSomeday() {
-      updateSomedayHeaderCount();
-      const list = document.getElementById("somedayList");
-      list.innerHTML = "";
-
-      if (somedayItems.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "empty-hint";
-        empty.textContent = "想到再丟進來就好";
-        list.appendChild(empty);
-        return;
-      }
-
-      somedayItems.forEach(function (item, idx) {
-        const li = document.createElement("li");
-        li.className = "reminder-item" + (item.done ? " is-done" : "");
-
-        const checkBtn = document.createElement("button");
-        checkBtn.type = "button";
-        checkBtn.className = "reminder-check-btn";
-        checkBtn.setAttribute("aria-pressed", item.done ? "true" : "false");
-
-        const box = document.createElement("span");
-        box.className = "check-box";
-
-        const label = document.createElement("span");
-        label.className = "reminder-label";
-        label.textContent = item.text;
-
-        checkBtn.appendChild(box);
-        checkBtn.appendChild(label);
-        checkBtn.addEventListener("click", function () {
-          if (suppressNextClick) return;
-          item.done = !item.done;
-          saveSomedayOnly();
-        });
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "del-btn";
-        delBtn.textContent = "刪除";
-        delBtn.setAttribute("aria-label", "刪除 " + item.text);
-        delBtn.addEventListener("click", function () {
-          if (!confirmDeleteItem(item.text)) return;
-          somedayItems = somedayItems.filter(function (r) {
-            return r.id !== item.id;
-          });
-          saveSomedayOnly();
-        });
-
-        li.appendChild(checkBtn);
-        li.appendChild(delBtn);
-        attachLongPressDrag(li, idx, "someday");
-        list.appendChild(li);
-      });
-    }
-
     // 5. 手動備份與合併還原
     function getBackupFilename() {
       const info = getTodayInfo();
@@ -968,8 +770,7 @@
 
     async function handleBackup() {
       const payload = {
-        [REMINDERS_KEY]: reminders,
-        [SOMEDAY_KEY]: somedayItems
+        [REMINDERS_KEY]: reminders
       };
       const jsonStr = JSON.stringify(payload, null, 2);
       const filename = getBackupFilename();
@@ -1052,23 +853,18 @@
             throw new Error("Invalid backup structure");
           }
           const hasReminders = Object.prototype.hasOwnProperty.call(parsed, REMINDERS_KEY);
-          const hasSomeday = Object.prototype.hasOwnProperty.call(parsed, SOMEDAY_KEY);
-          if (!hasReminders && !hasSomeday) {
+          if (!hasReminders) {
             throw new Error("Missing expected keys");
           }
 
           const nextReminders = hasReminders ? normalizeImportedArray(parsed[REMINDERS_KEY]) : [];
-          const nextSomeday = hasSomeday ? normalizeImportedArray(parsed[SOMEDAY_KEY]) : [];
-          if (nextReminders === null || nextSomeday === null) {
+          if (nextReminders === null) {
             throw new Error("Invalid item format");
           }
 
           reminders = mergeItemsByText(reminders, nextReminders);
-          somedayItems = mergeItemsByText(somedayItems, nextSomeday);
           writeJsonStorage(REMINDERS_KEY, reminders);
-          writeJsonStorage(SOMEDAY_KEY, somedayItems);
           renderReminders();
-          renderSomeday();
           window.alert("已合併還原記錄。");
         } catch (err) {
           window.alert("備份檔案格式有誤，已保留原本的資料。");
@@ -1085,15 +881,8 @@
       renderDateBar();
       loadLinkouWeather();
       renderReminders();
-      renderSomeday();
-      applySomedayOpenState();
 
       document.getElementById("refreshWeatherBtn").addEventListener("click", loadLinkouWeather);
-
-      document.getElementById("somedayToggle").addEventListener("click", function () {
-        isSomedayOpen = !isSomedayOpen;
-        applySomedayOpenState();
-      });
 
       document.getElementById("reminderForm").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1107,20 +896,6 @@
         });
         input.value = "";
         saveRemindersOnly();
-      });
-
-      document.getElementById("somedayForm").addEventListener("submit", function (event) {
-        event.preventDefault();
-        const input = document.getElementById("somedayInput");
-        const text = input.value.trim();
-        if (!text) return;
-        somedayItems.push({
-          id: createItemId(),
-          text: text,
-          done: false
-        });
-        input.value = "";
-        saveSomedayOnly();
       });
 
       document.getElementById("backupBtn").addEventListener("click", handleBackup);
