@@ -315,8 +315,22 @@
       color: var(--ink-faded);
     }
 
+    .section-hint{font-size:12px;color:var(--ink-muted);font-weight:600}
+    .drag-handle{flex-shrink:0;width:28px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-faded);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+    .drag-handle:active{cursor:grabbing;color:var(--matcha-deep)}
+    .check-only-btn{flex-shrink:0;width:40px;min-height:44px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;padding:0;cursor:pointer;font-family:inherit}
+    .reminder-label-btn{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;border:none;background:transparent;padding:4px 0;text-align:left;font-size:15px;font-weight:600;color:var(--ink-main);cursor:pointer;font-family:inherit;word-break:break-word}
+    .reminder-item.is-done .reminder-label-btn{text-decoration:line-through;color:var(--ink-faded)}
+    .edit-btn{min-width:40px;min-height:44px;border:none;background:transparent;font-size:16px;border-radius:10px;cursor:pointer;flex-shrink:0;font-family:inherit}
+    .edit-btn:active{background:#e2ede0}
+    .reminder-edit-input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--matcha-main);background:#fff;border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink-main);font-family:inherit}
+    .reminder-edit-input:focus{outline:none}
+    .edit-save-btn,.edit-cancel-btn{min-height:44px;border-radius:10px;padding:0 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+    .edit-save-btn{border:1.5px solid var(--matcha-main);background:var(--matcha-main);color:#fff}
+    .edit-cancel-btn{border:1.5px solid var(--card-border);background:#fff;color:var(--ink-muted)}
+
     .del-btn {
-      min-width: 44px;
+      min-width: 40px;
       min-height: 44px;
       border: none;
       background: transparent;
@@ -383,7 +397,20 @@
       <div id="dateWeekday" class="date-weekday"></div>
     </header>
 
-    <!-- 2. 林口天氣 -->
+    <!-- 2. 重要提醒 -->
+    <section class="card" aria-label="重要提醒">
+      <div class="section-head">
+        <div class="section-title">重要提醒</div>
+        <div class="section-hint">點文字修改・拖曳排序</div>
+      </div>
+      <form id="reminderForm" class="reminder-form">
+        <input id="reminderInput" class="text-input" type="text" placeholder="新增提醒" aria-label="新增提醒">
+        <button class="btn btn-primary" type="submit">新增</button>
+      </form>
+      <ul id="reminderList" class="reminder-list"></ul>
+    </section>
+
+    <!-- 3. 林口天氣 -->
     <section class="card" aria-label="林口天氣">
       <div class="section-head">
         <div class="section-title">林口天氣</div>
@@ -392,18 +419,6 @@
       <div id="weatherBox">
         <div class="weather-error">天氣讀取中</div>
       </div>
-    </section>
-
-    <!-- 3. 重要提醒 -->
-    <section class="card" aria-label="重要提醒">
-      <div class="section-head">
-        <div class="section-title">重要提醒</div>
-      </div>
-      <form id="reminderForm" class="reminder-form">
-        <input id="reminderInput" class="text-input" type="text" placeholder="新增提醒" aria-label="新增提醒">
-        <button class="btn btn-primary" type="submit">新增</button>
-      </form>
-      <ul id="reminderList" class="reminder-list"></ul>
     </section>
 
     <!-- 頁底手動備份／還原 -->
@@ -581,6 +596,7 @@
     }
 
     let suppressNextClick = false;
+    let editingId = null;
 
     function createItemId() {
       return String(Date.now()) + "-" + String(Math.random()).slice(2, 6);
@@ -595,12 +611,46 @@
       return window.confirm("確定要刪除「" + text + "」嗎？");
     }
 
+    function syncOrderFromDom() {
+      const listEl = document.getElementById("reminderList");
+      const ids = Array.from(listEl.querySelectorAll(".reminder-item")).map(function (el) { return el.dataset.id; });
+      reminders.sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); });
+    }
+
+    function moveDraggedItem(li, clientY) {
+      const listEl = document.getElementById("reminderList");
+      let moved = false;
+      // 一次拖很遠時連續換位，最多換清單長度次
+      for (let step = 0; step < listEl.querySelectorAll(".reminder-item").length; step++) {
+        const siblings = Array.from(listEl.querySelectorAll(".reminder-item"));
+        const currentIndex = siblings.indexOf(li);
+        let swapped = false;
+        for (let i = 0; i < siblings.length; i++) {
+          if (i === currentIndex) continue;
+          const rect = siblings[i].getBoundingClientRect();
+          const midY = rect.top + rect.height / 2;
+          if (currentIndex < i && clientY > midY) {
+            listEl.insertBefore(li, siblings[i].nextSibling);
+            swapped = true;
+            break;
+          }
+          if (currentIndex > i && clientY < midY) {
+            listEl.insertBefore(li, siblings[i]);
+            swapped = true;
+            break;
+          }
+        }
+        if (!swapped) break;
+        moved = true;
+      }
+      return moved;
+    }
+
     function attachLongPressDrag(li, index, listType) {
       let pressTimer = null;
       let dragging = false;
       let startX = 0;
       let startY = 0;
-      let currentIndex = index;
 
       function clearPressTimer() {
         if (pressTimer !== null) {
@@ -610,86 +660,83 @@
         li.classList.remove("is-long-pressing");
       }
 
+      function beginDrag(clientY) {
+        dragging = true;
+        suppressNextClick = true;
+        startY = clientY;
+        li.classList.remove("is-long-pressing");
+        li.classList.add("is-dragging");
+      }
+
+      function dragMove(clientY) {
+        if (moveDraggedItem(li, clientY)) {
+          startY = clientY;
+          li.style.transform = "scale(1.03)";
+        } else {
+          li.style.transform = "translateY(" + (clientY - startY) + "px) scale(1.03)";
+        }
+      }
+
+      function endDrag() {
+        clearPressTimer();
+        if (!dragging) return;
+        dragging = false;
+        li.classList.remove("is-dragging");
+        li.style.transform = "";
+        syncOrderFromDom();
+        saveRemindersOnly();
+        setTimeout(function () { suppressNextClick = false; }, 80);
+      }
+
       function onTouchStart(e) {
-        if (e.target && e.target.closest(".del-btn")) return;
+        if (editingId) return;
+        if (e.target && e.target.closest(".del-btn, .edit-btn, .drag-handle, input")) return;
         if (!e.touches || e.touches.length !== 1) return;
         const touch = e.touches[0];
         startX = touch.clientX;
         startY = touch.clientY;
-        currentIndex = index;
         li.classList.add("is-long-pressing");
-
         pressTimer = setTimeout(function () {
           pressTimer = null;
-          dragging = true;
-          suppressNextClick = true;
-          li.classList.remove("is-long-pressing");
-          li.classList.add("is-dragging");
+          beginDrag(touch.clientY);
         }, 380);
       }
 
       function onTouchMove(e) {
         if (!e.touches || e.touches.length !== 1) return;
         const touch = e.touches[0];
-        const dx = Math.abs(touch.clientX - startX);
-        const dy = Math.abs(touch.clientY - startY);
-
         if (!dragging) {
-          if (dx > 8 || dy > 8) {
+          if (Math.abs(touch.clientX - startX) > 8 || Math.abs(touch.clientY - startY) > 8) {
             clearPressTimer();
           }
           return;
         }
-
         e.preventDefault();
-        const deltaY = touch.clientY - startY;
-        li.style.transform = "translateY(" + deltaY + "px) scale(1.03)";
-
-        const arr = reminders;
-        const listEl = document.getElementById("reminderList");
-        const siblings = Array.from(listEl.querySelectorAll(".reminder-item"));
-
-        for (let i = 0; i < siblings.length; i++) {
-          if (i === currentIndex) continue;
-          const rect = siblings[i].getBoundingClientRect();
-          const midY = rect.top + rect.height / 2;
-          if ((currentIndex < i && touch.clientY > midY) || (currentIndex > i && touch.clientY < midY)) {
-            const moved = arr.splice(currentIndex, 1)[0];
-            arr.splice(i, 0, moved);
-            currentIndex = i;
-            startY = touch.clientY;
-            li.style.transform = "translateY(0px) scale(1.03)";
-            writeJsonStorage(REMINDERS_KEY, reminders);
-            renderReminders();
-            const refreshedSiblings = listEl.querySelectorAll(".reminder-item");
-            const activeLi = refreshedSiblings[currentIndex];
-            if (activeLi) {
-              li = activeLi;
-              li.classList.add("is-dragging");
-              li.style.transform = "scale(1.03)";
-            }
-            break;
-          }
-        }
-      }
-
-      function onTouchEnd() {
-        clearPressTimer();
-        if (dragging) {
-          dragging = false;
-          li.classList.remove("is-dragging");
-          li.style.transform = "";
-          saveRemindersOnly();
-          setTimeout(function () {
-            suppressNextClick = false;
-          }, 80);
-        }
+        dragMove(touch.clientY);
       }
 
       li.addEventListener("touchstart", onTouchStart, { passive: true });
       li.addEventListener("touchmove", onTouchMove, { passive: false });
-      li.addEventListener("touchend", onTouchEnd);
-      li.addEventListener("touchcancel", onTouchEnd);
+      li.addEventListener("touchend", endDrag);
+      li.addEventListener("touchcancel", endDrag);
+
+      // 拖曳把手：按住直接上下拖（手機與電腦都可）
+      const handle = li.querySelector(".drag-handle");
+      if (handle) {
+        handle.addEventListener("pointerdown", function (e) {
+          if (editingId) return;
+          e.preventDefault();
+          beginDrag(e.clientY);
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        handle.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          e.preventDefault();
+          dragMove(e.clientY);
+        });
+        handle.addEventListener("pointerup", endDrag);
+        handle.addEventListener("pointercancel", endDrag);
+      }
     }
 
     function renderReminders() {
@@ -707,25 +754,87 @@
       reminders.forEach(function (item, idx) {
         const li = document.createElement("li");
         li.className = "reminder-item" + (item.done ? " is-done" : "");
+        li.dataset.id = item.id;
+
+        if (editingId === item.id) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "reminder-edit-input";
+          input.value = item.text;
+          input.setAttribute("aria-label", "修改提醒");
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "edit-save-btn";
+          saveBtn.textContent = "儲存";
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "edit-cancel-btn";
+          cancelBtn.textContent = "取消";
+          function doSave() {
+            const text = input.value.trim();
+            if (!text) { input.focus(); return; }
+            item.text = text;
+            editingId = null;
+            saveRemindersOnly();
+          }
+          function doCancel() {
+            editingId = null;
+            renderReminders();
+          }
+          saveBtn.addEventListener("click", doSave);
+          cancelBtn.addEventListener("click", doCancel);
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); doSave(); }
+            if (e.key === "Escape") { e.preventDefault(); doCancel(); }
+          });
+          li.appendChild(input);
+          li.appendChild(saveBtn);
+          li.appendChild(cancelBtn);
+          list.appendChild(li);
+          setTimeout(function () { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }, 0);
+          return;
+        }
+
+        const handle = document.createElement("span");
+        handle.className = "drag-handle";
+        handle.textContent = "⠿";
+        handle.setAttribute("aria-hidden", "true");
+        handle.title = "拖曳排序";
 
         const checkBtn = document.createElement("button");
         checkBtn.type = "button";
-        checkBtn.className = "reminder-check-btn";
+        checkBtn.className = "check-only-btn";
         checkBtn.setAttribute("aria-pressed", item.done ? "true" : "false");
-
+        checkBtn.setAttribute("aria-label", (item.done ? "取消完成 " : "標記完成 ") + item.text);
         const box = document.createElement("span");
         box.className = "check-box";
-
-        const label = document.createElement("span");
-        label.className = "reminder-label";
-        label.textContent = item.text;
-
         checkBtn.appendChild(box);
-        checkBtn.appendChild(label);
         checkBtn.addEventListener("click", function () {
           if (suppressNextClick) return;
           item.done = !item.done;
           saveRemindersOnly();
+        });
+
+        const labelBtn = document.createElement("button");
+        labelBtn.type = "button";
+        labelBtn.className = "reminder-label-btn";
+        labelBtn.textContent = item.text;
+        labelBtn.setAttribute("aria-label", "修改提醒 " + item.text);
+        labelBtn.addEventListener("click", function () {
+          if (suppressNextClick) return;
+          editingId = item.id;
+          renderReminders();
+        });
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-btn";
+        editBtn.textContent = "✏️";
+        editBtn.setAttribute("aria-label", "編輯提醒 " + item.text);
+        editBtn.addEventListener("click", function () {
+          if (suppressNextClick) return;
+          editingId = item.id;
+          renderReminders();
         });
 
         const delBtn = document.createElement("button");
@@ -741,7 +850,10 @@
           saveRemindersOnly();
         });
 
+        li.appendChild(handle);
         li.appendChild(checkBtn);
+        li.appendChild(labelBtn);
+        li.appendChild(editBtn);
         li.appendChild(delBtn);
         attachLongPressDrag(li, idx, "reminders");
         list.appendChild(li);
