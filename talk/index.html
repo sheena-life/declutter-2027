@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>好好聊聊｜對話卡牌</title>
+<meta name="apple-mobile-web-app-title" content="好好聊聊">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fbf4e9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f7c8d8'/%3E%3Cpath d='M32 50s-18-11-18-24a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 13-18 24-18 24z' fill='%23fff7ed'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fbf4e9;background-image:radial-gradient(#efe3cf 1px,transparent 1px);background-size:16px 16px;color:#354236;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.app{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+h1{margin:2px 0 0;text-align:center;font-size:28px;letter-spacing:2px}
+.sub{text-align:center;color:#7a8a7c;font-size:14px;margin-top:-6px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.level{border:2px solid #e6dfd1;background:#fffdf9;border-radius:16px;padding:9px 2px;font:inherit;font-weight:800;color:#5f7061;cursor:pointer}
+.level small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.level.on{background:#7fa67f;border-color:#7fa67f;color:#fff}
+.level.on[data-l="2"]{background:#e9a8bd;border-color:#e9a8bd}
+.level.on[data-l="3"]{background:#d98a9e;border-color:#d98a9e}
+.level.on[data-l="4"]{background:#436b46;border-color:#436b46}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#fffdf9;border:2px solid #c5d9c3;border-radius:28px;padding:28px 22px;box-shadow:0 5px 0 rgba(127,166,127,.18);min-height:320px;position:relative;overflow:hidden}
+.card:before{content:"♡";position:absolute;top:10px;left:16px;color:#f2b8c6;font-size:26px}
+.card:after{content:"✿";position:absolute;bottom:10px;right:16px;color:#b8d2b2;font-size:24px}
+.stars{color:#e5a13d;font-size:22px;letter-spacing:4px}
+.mode{display:none;background:#fdeef3;color:#b0526e;border-radius:999px;padding:6px 14px;font-weight:800;margin-top:12px;font-size:15px}
+.mode.show{display:block}
+.q{font-size:27px;line-height:1.55;font-weight:800;margin:18px 0 8px;word-break:break-word}
+.hint{color:#99a89b;font-size:14px}
+.flip{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96) rotate(-1deg);opacity:.4}100%{transform:scale(1);opacity:1}}
+.main{border:0;background:#7fa67f;color:#fff;border-radius:18px;padding:16px;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #5d8560}
+.main:active{transform:translateY(2px);box-shadow:0 2px 0 #5d8560}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tool{border:2px solid #e6dfd1;background:#fffdf9;border-radius:16px;padding:12px 2px;font:inherit;font-weight:800;color:#436b46;cursor:pointer;font-size:15px}
+.tool:active{background:#eaf2e8}
+.tool:disabled{opacity:.4}
+.foot{text-align:center;color:#99a89b;font-size:13px}
+</style></head><body><main class="app">
+<h1>好好聊聊</h1><div class="sub">抽一張，慢慢聊 ♡</div>
+<div class="levels" id="levels"></div>
+<section class="card" id="card"><div class="stars" id="stars">★</div><div class="mode" id="mode"></div><div class="q" id="q">選好深度<br>按下面抽卡</div><div class="hint" id="hint">不想回答，隨時可以跳過</div></section>
+<button class="main" id="draw">🎴 抽一張</button>
+<div class="tools">
+<button class="tool" id="skip" disabled>⏭ 跳過</button>
+<button class="tool" id="assign" disabled>👉 指定別人</button>
+<button class="tool" id="reverse" disabled>🔄 反轉回答</button>
+</div>
+<div class="foot" id="foot">2–4 人一起玩最剛好</div>
+</main>
+<script>
+const Q={
+1:["最近吃到什麼好吃的，讓你到現在還記得？","如果明天放假一天，你最想怎麼過？","你手機裡最近一張照片是什麼？","什麼小東西最容易讓你開心？","你最喜歡哪一種天氣？為什麼？","最近有沒有一首歌一直重複聽？","如果可以瞬間移動，你想去哪裡吃晚餐？","你小時候最愛的零食是什麼？","什麼味道會讓你想到家？","你最近學會的一件小事是什麼？","如果開一家小店，你想賣什麼？","你最喜歡的季節是哪一個？","最近看過什麼好笑的事情？","你的包包裡一定會放什麼？","如果只能選一種飲料喝一整年，你選什麼？","你最想養什麼動物？","什麼事情會讓你立刻有精神？","你最近買到最滿意的小東西是什麼？","如果有一整天不用看手機，你會做什麼？","你最喜歡的一句口頭禪是什麼？","去夜市你第一攤會吃什麼？","你睡前通常會做什麼？","什麼顏色最像今天的你？","如果可以跟任何人吃一頓飯，你想找誰？","你最近最期待的一件事是什麼？","你覺得自己最拿手的一道菜是什麼？","什麼地方你去過一次就想再去？","你最喜歡的節日是什麼？","如果中了一筆小獎金，你先買什麼？","今天有什麼小事值得開心？"],
+2:["你小時候最常被大人唸什麼？","哪一次旅行讓你印象最深？","你人生第一次自己賺錢，是做什麼？","有沒有一件事，你以前很怕，現在不怕了？","你最感謝哪一位老師或長輩？","學生時代你最喜歡哪一堂課？","你曾經為了什麼事熬夜？","哪一個朋友陪你走過很長的時間？","你做過最勇敢的一件事是什麼？","有沒有一個地方，是你心情不好時會想去的？","你年輕時最想成為什麼樣的人？","哪一首老歌一響，你就會想起某段日子？","你第一次離家生活時，最不習慣什麼？","有沒有一件東西你留了很多年捨不得丟？","你曾經誤會過誰，後來才發現真相？","哪一次失敗，後來反而幫了你？","你最難忘的一次生日是怎麼過的？","家人之間有什麼只有你們懂的笑話？","你小時候的夢想，現在還在嗎？","有沒有一本書或一部電影改變了你？","你最佩服身邊哪一個人？為什麼？","哪一段工作經驗讓你學到最多？","你曾經收到最用心的禮物是什麼？","什麼事情你堅持了很多年？","你和家人最常一起做什麼？","有沒有一個約定，你一直記在心裡？","你覺得自己和十年前最大的不同是什麼？","哪一次道歉讓你覺得很不容易？","你最想回到哪一年看看？","如果能對小時候的自己說一句話，你會說什麼？"],
+3:["你覺得被愛的感覺，通常來自什麼小事？","什麼時候你會覺得自己真的被理解？","你最怕在關係裡失去什麼？","吵架的時候，你最需要對方怎麼做？","你覺得信任是怎麼一點一點建立的？","有什麼話你一直想說，卻還沒說出口？","你怎麼判斷一個人值不值得深交？","當你很累的時候，你希望別人怎麼陪你？","你覺得自己最不容易被看見的一面是什麼？","什麼樣的道歉，會讓你真的放下？","你對金錢最沒有安全感的是什麼？","工作和生活之間，你最難平衡的是什麼？","你覺得自己正在逃避什麼事情嗎？","哪一種稱讚最能打動你？","你希望別人記住你的哪一個優點？","什麼事情會讓你覺得自己很失敗？","你最想改掉自己的一個習慣是什麼？","你覺得孤單和獨處有什麼不同？","當意見不同時，你通常怎麼處理？","你對未來的自己有什麼期待？","什麼樣的陪伴對你來說最珍貴？","你覺得愛一個人，最重要的是什麼？","有沒有一個傷口，現在想起來已經不痛了？","你最不喜歡別人怎麼對你說話？","你覺得自己在家人面前是什麼角色？","什麼時候你會想把心事藏起來？","你希望老了以後過什麼樣的生活？","哪一個決定，你到現在還會想起？","你覺得幸福需要具備什麼條件？","如果可以放下一件事，你最想放下什麼？"],
+4:["如果生命只剩一年，你最想先完成什麼？","你覺得自己這一生，最想被記得的是什麼？","有什麼遺憾，是你希望有機會彌補的？","你害怕變老嗎？最怕的是什麼？","如果可以重新選擇一次人生，你會改哪裡？","你覺得自己最深的渴望是什麼？","什麼事情讓你覺得活著真好？","你曾經在哪一刻，覺得自己快撐不下去了？","你希望在離開世界之前，跟誰好好說一次話？","你覺得原諒別人，最難的是什麼？","有沒有一個人，你到現在還放不下？","你對死亡有什麼想法？","什麼樣的愛，會讓你願意改變自己？","你覺得自己值得被愛嗎？為什麼？","如果痛苦可以換來成長，你願意嗎？","你最想問已離開的親人什麼問題？","你覺得人生最公平和最不公平的是什麼？","什麼信念支撐你走到今天？","你曾經後悔沒有說出口的話是什麼？","如果明天醒來一切重來，你最想保留什麼？","你覺得自己真正自由了嗎？","哪一個秘密，你希望有一天能說出來？","你希望別人怎麼陪你走過低潮？","你覺得眼淚代表什麼？","什麼事情是你到現在還學不會放手的？","你想留給下一代最重要的一句話是什麼？","如果可以見到未來的自己，你想問什麼？","你覺得愛和責任，界線在哪裡？","哪一刻讓你覺得自己被命運推著走？","此時此刻，你最想對在場的人說什麼？"]
+};
+const names={1:"輕鬆聊",2:"回憶聊",3:"心裡話",4:"深深聊"};
+let level=1,decks={},used={},current=null,lastQ="";
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function refill(l){decks[l]=shuffle([...Q[l]]);if(decks[l][0]===lastQ&&decks[l].length>1)[decks[l][0],decks[l][1]]=[decks[l][1],decks[l][0]];used[l]=0}
+[1,2,3,4].forEach(refill);
+const levelsEl=document.getElementById('levels');
+[1,2,3,4].forEach(l=>{const b=document.createElement('button');b.className='level'+(l===1?' on':'');b.dataset.l=l;b.innerHTML='★'.repeat(l)+'<small>'+names[l]+'</small>';b.onclick=()=>{level=l;document.querySelectorAll('.level').forEach(x=>x.classList.toggle('on',+x.dataset.l===l));document.getElementById('stars').textContent='★'.repeat(l);updateFoot()};levelsEl.appendChild(b)});
+function updateFoot(){document.getElementById('foot').textContent=names[level]+'・這一級還有 '+(Q[level].length-used[level])+' 張沒抽過'}
+function setMode(t){const m=document.getElementById('mode');m.textContent=t;m.classList.toggle('show',!!t)}
+function draw(){if(!decks[level].length)refill(level);current=decks[level].pop();used[level]++;lastQ=current;setMode('');
+const q=document.getElementById('q');q.textContent=current;document.getElementById('stars').textContent='★'.repeat(level);
+document.getElementById('hint').textContent='慢慢說，不用急著回答完';
+document.getElementById('draw').textContent='🎴 下一張';
+['skip','assign','reverse'].forEach(id=>document.getElementById(id).disabled=false);
+const c=document.getElementById('card');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');updateFoot()}
+document.getElementById('draw').onclick=draw;
+document.getElementById('skip').onclick=draw;
+document.getElementById('assign').onclick=()=>setMode('👉 請指定一位來回答');
+document.getElementById('reverse').onclick=()=>setMode('🔄 換問的人回答這一題');
+updateFoot();
+</script></body></html>
