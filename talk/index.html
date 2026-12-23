@@ -26,8 +26,15 @@ h1{margin:2px 0 0;text-align:center;font-size:28px;letter-spacing:2px}
 .stars{color:#e5a13d;font-size:22px;letter-spacing:4px}
 .mode{display:none;background:#fdeef3;color:#b0526e;border-radius:999px;padding:6px 14px;font-weight:800;margin-top:12px;font-size:15px}
 .mode.show{display:block}
-.q{font-size:27px;line-height:1.55;font-weight:800;margin:18px 0 8px;word-break:break-word}
+.q{font-size:clamp(33px,9vw,40px);line-height:1.55;font-weight:800;margin:18px 0 8px;word-break:break-word}
 .hint{color:#99a89b;font-size:14px}
+.helpbar{text-align:right;margin:-4px 0}
+.helpbtn{border:2px solid #e6dfd1;background:#fffdf9;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;font-weight:800;color:#436b46;cursor:pointer}
+.help{display:none;background:#fffdf9;border:2px solid #e6dfd1;border-radius:20px;padding:16px 18px;font-size:16px;line-height:1.7;color:#436b46}
+.help.show{display:block}
+.help b{color:#354236}
+.help p{margin:0 0 8px}
+.help p:last-child{margin:0}
 .flip{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.96) rotate(-1deg);opacity:.4}100%{transform:scale(1);opacity:1}}
 .main{border:0;background:#7fa67f;color:#fff;border-radius:18px;padding:16px;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #5d8560}
@@ -39,6 +46,13 @@ h1{margin:2px 0 0;text-align:center;font-size:28px;letter-spacing:2px}
 .foot{text-align:center;color:#99a89b;font-size:13px}
 </style></head><body><main class="app">
 <h1>好好聊聊</h1><div class="sub">抽一張，慢慢聊 ♡</div>
+<div class="helpbar"><button class="helpbtn" id="helpBtn" aria-expanded="false">❓ 使用說明</button></div>
+<div class="help" id="help">
+<p><b>怎麼玩</b>：先選深度（★輕鬆聊～★★★★深深聊），按「抽一張」，輪流回答卡片上的問題，聊完按「下一張」。</p>
+<p><b>⏭ 跳過</b>：不想回答這一題，直接換一張，不用解釋。</p>
+<p><b>👉 指定別人</b>：這一題不想自己答，指定在場一位來回答。</p>
+<p><b>🔄 反轉回答</b>：換剛剛問問題的人，自己回答這一題。</p>
+</div>
 <div class="levels" id="levels"></div>
 <section class="card" id="card"><div class="stars" id="stars">★</div><div class="mode" id="mode"></div><div class="q" id="q">選好深度<br>按下面抽卡</div><div class="hint" id="hint">不想回答，隨時可以跳過</div></section>
 <button class="main" id="draw">🎴 抽一張</button>
@@ -67,10 +81,11 @@ function updateFoot(){document.getElementById('foot').textContent=names[level]+'
 function setMode(t){const m=document.getElementById('mode');m.textContent=t;m.classList.toggle('show',!!t)}
 function draw(){if(!decks[level].length)refill(level);current=decks[level].pop();used[level]++;lastQ=current;setMode('');
 const q=document.getElementById('q');q.textContent=current;document.getElementById('stars').textContent='★'.repeat(level);
-document.getElementById('hint').textContent='慢慢說，不用急著回答完';
+document.getElementById('hint').textContent='';
 document.getElementById('draw').textContent='🎴 下一張';
 ['skip','assign','reverse'].forEach(id=>document.getElementById(id).disabled=false);
 const c=document.getElementById('card');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');updateFoot()}
+document.getElementById('helpBtn').onclick=()=>{const h=document.getElementById('help');const open=h.classList.toggle('show');document.getElementById('helpBtn').setAttribute('aria-expanded',open)};
 document.getElementById('draw').onclick=draw;
 document.getElementById('skip').onclick=draw;
 document.getElementById('assign').onclick=()=>setMode('👉 請指定一位來回答');
