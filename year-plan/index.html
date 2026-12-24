@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>年計劃＋想法池</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="年計劃＋想法池">
+<meta name="theme-color" content="#fff6df">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px 20px;background:linear-gradient(160deg,#fff8e7,#fdf1e3 55%,#fdeef2);color:#3d4a35;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;text-align:center}
+.card{width:min(420px,100%)}
+.logo{display:block;width:168px;height:168px;margin:0 auto 20px;border-radius:38px;box-shadow:0 14px 34px rgba(122,146,92,.28)}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:.02em;color:#2e5b43;white-space:nowrap}
+.sub{margin:0 0 26px;color:#7a6a4f;font-size:15px;line-height:1.6}
+a.open{display:block;padding:16px;border-radius:18px;background:#5f8f5a;color:#fff;font-size:18px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(95,143,90,.35)}
+a.open:active{transform:scale(.98)}
+.hint{margin:22px 0 0;color:#8a7a5c;font-size:13.5px;line-height:1.8}
+</style>
+</head>
+<body>
+<main class="card">
+<a href="https://script.google.com/macros/s/AKfycbyaMDDuq91CLm58nZ4CyUufEKb21vYMkMnbi-EWUdXOgw-dcDRPEE_t_utzfrW-AiUW/exec" aria-label="開啟年計劃＋想法池"><img id="logo" class="logo" src="icon.svg" alt="年計劃＋想法池 Logo：奶油底、抹茶綠日曆、粉紅愛心"></a>
+<h1>年計劃＋想法池</h1>
+<p class="sub">一格一個月，先看整年；<br>想到什麼先放想法池，再排進去。</p>
+<a class="open" href="https://script.google.com/macros/s/AKfycbyaMDDuq91CLm58nZ4CyUufEKb21vYMkMnbi-EWUdXOgw-dcDRPEE_t_utzfrW-AiUW/exec">開啟年計劃＋想法池 →</a>
+<p class="hint">📱 加入手機主畫面：點瀏覽器「分享」→「加入主畫面」，<br>之後點主畫面圖示就會直接開啟。</p>
+</main>
+<script>
+var TARGET='https://script.google.com/macros/s/AKfycbyaMDDuq91CLm58nZ4CyUufEKb21vYMkMnbi-EWUdXOgw-dcDRPEE_t_utzfrW-AiUW/exec';
+(function(){
+  // 自製 Logo：以 canvas 畫成 PNG，供 iOS 主畫面圖示使用
+  var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');
+  function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+  x.fillStyle='#fff6df';x.fillRect(0,0,512,512);
+  x.fillStyle='#fdfdf8';rr(86,110,340,330,44);x.fill();
+  x.strokeStyle='#7ba05b';x.lineWidth=14;rr(86,110,340,330,44);x.stroke();
+  x.fillStyle='#7ba05b';rr(86,110,340,92,44);x.fill();x.fillRect(86,158,340,44);
+  x.fillStyle='#5f8f5a';[150,256,362].forEach(function(cx){rr(cx-13,72,26,76,13);x.fill();});
+  x.fillStyle='#cfe0bd';[150,256,362].forEach(function(cx){[262,332].forEach(function(cy){x.beginPath();x.arc(cx,cy,17,0,7);x.fill();});});
+  x.fillStyle='#f28bb4';x.beginPath();x.moveTo(256,408);x.bezierCurveTo(190,352,176,306,208,282);x.bezierCurveTo(232,264,256,282,256,302);x.bezierCurveTo(256,282,280,264,304,282);x.bezierCurveTo(336,306,322,352,256,408);x.fill();
+  var png=c.toDataURL('image/png');
+  document.getElementById('appleIcon').href=png;
+  document.getElementById('logo').src=png;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone){location.replace(TARGET);}
+})();
+</script>
+</body>
+</html>
